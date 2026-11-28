@@ -2,21 +2,31 @@ import { Router } from "express";
 
 import { searchMovies } from '../controllers/movieController.js';
 
-import { createList, addMovieToList, findList, editList, removeList, removeListItem } from '../controllers/listController.js';
+import { 
+    createOwnList,
+    createGroupList,
+    addMovieToList,
+    findList,
+    editList,
+    removeList,
+    removeListItem
+ } from '../controllers/listController.js';
 
 const router = Router();
 
-router.post("/", createList);
+router.post("/", createOwnList);
 
-router.get("/:id", findList);
+router.post("/", createGroupList);
 
-router.put("/:id", editList);
+router.get("/:listId", findList);
 
-router.delete("/:id", removeList);
+router.put("/:listId", editList);
 
-router.post("/:id/movies", addMovieToList);
+router.delete("/:listId", removeList);
 
-router.delete("/:id/movies/:movieId", removeListItem);
+router.post("/:listId/movies", addMovieToList);
+
+router.delete("/:listId/movies/:movieId", removeListItem);
 
 router.get("/search", searchMovies);
 
