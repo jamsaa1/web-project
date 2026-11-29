@@ -1,10 +1,12 @@
 
 import { 
     getListById,
+    getListsByUser,
     addOwnList,
     addGroupList,
     addListItem,
     getList,
+    getListMovies,
     updateList,
     deleteList,
     deleteListItem
@@ -14,22 +16,19 @@ import { findOrCreateMovie } from "../models/reviewModel.js"
 
 // post; luo uusi oma lista
 export async function createOwnList(req, res) {
-
+    
     if (!req.session.userId) {
-    return res.status(400).json({ error: "kirjaudu sisään, jotta voit luoda listan" });
+        return res.status(400).json({ error: "kirjaudu sisään, jotta voit luoda listan" });
     }
-
-    userId = req.session.userId;
 
     const { 
         listType,
-        userId,
         name,
         isPublic,  
     } = req.body;
 
-    
-    
+    const userId = req.session.userId;
+
     if (!listType) {
         return res.status(404).json({ error: "listan tyyppi puuttuu"});
     }
@@ -37,8 +36,6 @@ export async function createOwnList(req, res) {
     if (!name) {
         return res.status(404).json({ error: "listan nimi puuttuu" }); 
     }
-
-    
 
     const list = await addOwnList(
         listType,
@@ -57,9 +54,17 @@ export async function createGroupList(req, res) {
     addGroupList;
 };
 
+export async function findOwnLists(req, res) {
+    const userId = req.session.userId;
+
+    const lists = await getListsByUser(userId);
+
+    res.status(200).json(lists);
+};
+
 // post; lisää elokuva listalle, item on elokuva
 export async function addMovieToList(req, res) {
-    const { listId } = req.params.listId;
+    const { listId } = req.params;
 
     const {
         tmdbId,
@@ -70,7 +75,7 @@ export async function addMovieToList(req, res) {
     const movieId = await findOrCreateMovie(
         tmdbId,
         title.trim(),
-        Number.isInteger(year) ? year : null
+        year ? Number(year) : null
     );
 
     if (!movieId) {
@@ -79,9 +84,9 @@ export async function addMovieToList(req, res) {
         });
     }
 
-    await getListById(listId);
+    const list = await getListById(listId);
 
-    if (!listId) {
+    if (!list) {
         return res.status(404).json({
             error: "listaa ei ole olemassa"
         });
@@ -94,6 +99,14 @@ export async function addMovieToList(req, res) {
         listItem
     });
 };
+
+export async function findListMovies(req, res) {
+    const { listId } = req.params;
+
+    const movies = await getListMovies(listId);
+
+    res.status(200).json(movies);
+}
 
 // get; hae listaa
 export async function findList(req, res) {

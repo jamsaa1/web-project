@@ -1,7 +1,12 @@
 
 import React, { useEffect, useState } from "react";
 
+
+
 export default function MovieDetails() {
+
+  const [lists, setLists] = useState([]);
+  const [selectedListId, setSelectedListId] = useState("");
 
   const id = window.location.pathname.split("/")[2];
 
@@ -45,6 +50,31 @@ export default function MovieDetails() {
 
     return () => controller.abort();
   }, [id]);
+  
+  useEffect(() => {
+
+    async function fetchLists() {
+      try {
+        const response = await fetch("/api/lists");
+
+        if (!response.ok) {
+          throw new Error("Listojen haku epäonnistui");
+        }
+
+        const data = await response.json();
+
+        setLists(data);
+
+        if (data.length > 0) {
+          setSelectedListId(data[0].list_id);
+        }
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    fetchLists();
+  }, []);
 
   // Näytetään lataus- tai virheilmoitus.
   if (loading) {
@@ -108,6 +138,43 @@ export default function MovieDetails() {
     typeof movie.vote_average === "number"
       ? movie.vote_average.toFixed(1)
       : null;
+
+  async function handleAddToList() {
+    if (!selectedListId) {
+      alert("Valitse lista");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `/api/lists/${selectedListId}/movies`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            tmdbId: movie.id,
+            title: movie.title,
+            year: movie.release_date?.slice(0, 4)
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Elokuvan lisäys epäonnistui");
+      }
+
+      console.log(selectedListId);
+
+      alert("Elokuva lisätty listalle");
+    } catch (err) {
+      console.error(err);
+      alert("Elokuvan lisäys epäonnistui");
+    }
+  }
 
   return (
     <div
@@ -259,7 +326,9 @@ export default function MovieDetails() {
         </div>
 
         {/* Takaisin-painike */}
-        <div>
+        <div
+  
+          >
           <button
             onClick={() => window.history.back()}
             style={{
@@ -277,8 +346,46 @@ export default function MovieDetails() {
           >
             ← Takaisin
           </button>
-        </div>
+
+        <div
+          style={{
+            display: "flex",
+            gap: "5px",
+            alignItems: "center"
+          }}
+        >
+
+        <select
+          value={selectedListId}
+          onChange={(e) => setSelectedListId(e.target.value)}
+        >
+
+        {lists.map((list) => (
+          <option
+            key={list.list_id}
+            value={list.list_id}
+          >
+            {list.list_name}
+          </option>
+        ))}
+
+        </select>
+
+        <button
+          onClick={handleAddToList}
+          style={{
+            backgroundColor: "#ac7435",
+            color: "#fff",
+            border: "none",
+            padding: "10px 20px",
+            borderRadius: "6px",
+            cursor: "pointer"
+          }}
+        > Lisää listalle </button>
+
       </div>
     </div>
+  </div>
+  </div>
   );
 }

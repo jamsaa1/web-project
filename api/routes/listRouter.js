@@ -5,7 +5,9 @@ import { searchMovies } from '../controllers/movieController.js';
 import { 
     createOwnList,
     createGroupList,
+    findOwnLists,
     addMovieToList,
+    findListMovies,
     findList,
     editList,
     removeList,
@@ -16,7 +18,11 @@ const router = Router();
 
 router.post("/", createOwnList);
 
-router.post("/", createGroupList);
+router.get("/", findOwnLists);
+
+router.post("/:groupId", createGroupList);
+
+router.get("/search", searchMovies);
 
 router.get("/:listId", findList);
 
@@ -26,9 +32,11 @@ router.delete("/:listId", removeList);
 
 router.post("/:listId/movies", addMovieToList);
 
+router.get("/:listId/movies", findListMovies)
+
 router.delete("/:listId/movies/:movieId", removeListItem);
 
-router.get("/search", searchMovies);
+
 
 export default router;
 

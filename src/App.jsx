@@ -6,12 +6,12 @@ import RecommendedMovies from "./components/RecommendedMovies";
 import RecentReviews from "./components/RecentReviews";
 import MovieDetails from "./components/MovieDetails";
 import MovieSearch from "./components/MovieSearch";
-import RecentLists from "./components/recentLists";
 import GroupHero from "./components/GroupHero";
 import AboutUs from "./components/AboutUs";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Logout from "./components/Logout";
+import Lists from "./components/Lists";
 import Login from "./components/Login";
 import Hero from "./components/Hero";
 import "./App.css";
@@ -66,7 +66,12 @@ function App() {
               </aside>
 
               <div className="home-main">
-                <RecentLists />
+                <h2>Listat</h2>
+                <a 
+                  href="/listat" className="lista"
+                >
+                  Siirry luomaan listoja
+                </a>
               </div>
 
             </div>
@@ -90,6 +95,9 @@ function App() {
         )}
 
         {currentPath === "/profiili/rekisteroidy" && <Register />}
+
+        {currentPath === "/listat" && <Lists/>}
+
 
         {currentPath === "/kirjaudu" &&
           !checkingLogin &&
