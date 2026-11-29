@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import './ProfilePage.css'
 
 export default function PublicProfile() {
   const userId = window.location.pathname.split('/')[2]
@@ -9,6 +10,9 @@ export default function PublicProfile() {
 
   useEffect(() => {
     async function loadProfile() {
+      setLoading(true)
+      setError('')
+
       try {
         const response = await fetch(`/api/users/${userId}`)
 
@@ -29,16 +33,24 @@ export default function PublicProfile() {
   }, [userId])
 
   if (loading) {
-    return <p>Ladataan profiilia...</p>
+    return (
+      <div className="profiilisivu">
+        <p>Ladataan profiilia...</p>
+      </div>
+    )
   }
 
-  if (error) {
-    return <p>{error}</p>
+  if (error || !profile) {
+    return (
+      <div className="profiilisivu">
+        <p>{error || 'Käyttäjän profiilia ei löytynyt.'}</p>
+      </div>
+    )
   }
 
   return (
     <div className="profiilisivu">
-      <h1>Julkinen profiili</h1>
+      <h1 id="Otsikko">Julkinen profiili</h1>
 
       <div className="profiilitiedot">
         <div className="profiilikuva">👤</div>
@@ -47,8 +59,8 @@ export default function PublicProfile() {
 
       <div className="profiilisisalto">
         <section className="profiiliosio">
-          <h3>Julkiset listat</h3>
-          <p>Ei näytettäviä listoja.</p>
+          <h3>Julkiset arvostelut</h3>
+          <p>Julkiset arvostelut tulee tähän!!</p>
         </section>
       </div>
     </div>
