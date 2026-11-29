@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import GroupHero from "./components/GroupHero";
@@ -7,6 +6,8 @@ import MovieSearch from "./components/MovieSearch";
 import RecommendedMovies from "./components/RecommendedMovies";
 import RecentReviews from "./components/RecentReviews";
 import ProfilePage from "./components/profileComponents/ProfilePage";
+import UserSearch from "./components/profileComponents/UserSearch";
+import PublicProfile from "./components/profileComponents/PublicProfile";
 import Register from "./components/profileComponents/Register";
 import Login from "./components/Login";
 import Logout from "./components/Logout";
@@ -35,7 +36,10 @@ function App() {
           setUser(null);
         }
       } catch (error) {
-        console.error("Kirjautumistilan tarkistus epäonnistui:", error);
+        console.error(
+          "Kirjautumistilan tarkistus epäonnistui:",
+          error
+        );
         setUser(null);
       } finally {
         setCheckingLogin(false);
@@ -71,20 +75,35 @@ function App() {
         {currentPath === "/elokuvat" && (
           <MovieSearch
             initialQuery={
-              new URLSearchParams(window.location.search).get("query") || ""
+              new URLSearchParams(
+                window.location.search
+              ).get("query") || ""
             }
           />
         )}
 
-        {/^\/elokuvat\/\d+$/.test(currentPath) && <MovieDetails />}
+        {/^\u002Felokuvat\u002F\d+$/.test(currentPath) && (
+          <MovieDetails />
+        )}
 
         {currentPath === "/ryhmat" && <GroupHero />}
 
-        {currentPath === "/profiili" && !checkingLogin && (
-          <ProfilePage user={user} />
+        {currentPath === "/profiili" &&
+          !checkingLogin && (
+            <ProfilePage user={user} />
+          )}
+
+        {currentPath === "/kayttajat" && (
+          <UserSearch />
         )}
 
-        {currentPath === "/profiili/rekisteroidy" && <Register />}
+        {/^\u002Fkayttajat\u002F\d+$/.test(currentPath) && (
+          <PublicProfile />
+        )}
+
+        {currentPath === "/profiili/rekisteroidy" && (
+          <Register />
+        )}
 
         {currentPath === "/kirjaudu" &&
           !checkingLogin &&
@@ -97,7 +116,10 @@ function App() {
           ) : (
             <Login />
           ))}
-        {currentPath === "/about-us" && <AboutUs />}
+
+        {currentPath === "/about-us" && (
+          <AboutUs />
+        )}
       </main>
 
       <Footer />
