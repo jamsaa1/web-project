@@ -192,3 +192,22 @@
     width: 100%;
   }
 }
+
+/* poista arvostelu nappi */
+
+.review-form-footer .review-delete-button {
+  background-color: #8b3a32;
+  color: var(--color-background);
+  border: none;
+}
+
+.review-form-footer .review-delete-button:hover {
+  background-color: #702d27;
+  filter: none;
+}
+
+.review-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

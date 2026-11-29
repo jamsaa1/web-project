@@ -26,6 +26,7 @@ export default function ReviewSection({ movie, user }) {
   const [reviewText, setReviewText] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const tmdbId = Number(movie.id);
 
@@ -118,6 +119,51 @@ export default function ReviewSection({ movie, user }) {
     }
   }
 
+  async function handleDeleteReview() {
+    if (!myReview) return;
+
+    const confirmed = window.confirm(
+      "Haluatko varmasti poistaa arvostelusi?"
+    );
+
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setMessage("");
+
+    try {
+      const response = await fetch(`/api/reviews/${tmdbId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.error || "Arvostelun poistaminen epäonnistui.");
+        return;
+      }
+
+      const deletedReviewId = myReview.rating_id;
+
+      setReviews((current) =>
+        current.filter(
+          (review) => review.rating_id !== deletedReviewId
+        )
+      );
+
+      setMyReview(null);
+      setStars("5");
+      setReviewText("");
+      setMessage("Arvostelu poistettu!");
+    } catch (error) {
+      console.error("Arvostelun poistaminen epäonnistui:", error);
+      setMessage("Palvelimeen ei saatu yhteyttä.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <section className="movie-reviews">
       <h2>Arvostelut</h2>
@@ -156,13 +202,26 @@ export default function ReviewSection({ movie, user }) {
           <div className="review-form-footer">
             <span>{reviewText.length}/5000 merkkiä</span>
 
-            <button type="submit" disabled={loading}>
-              {loading
-                ? "Tallennetaan..."
-                : myReview
-                  ? "Tallenna muutokset"
-                  : "Lähetä arvostelu"}
-            </button>
+            <div className="review-form-actions">
+              {myReview && (
+                <button
+                  type="button"
+                  className="review-delete-button"
+                  onClick={handleDeleteReview}
+                  disabled={deleting || loading}
+                >
+                  {deleting ? "Poistetaan..." : "Poista arvostelu"}
+                </button>
+              )}
+
+              <button type="submit" disabled={loading || deleting}>
+                {loading
+                  ? "Tallennetaan..."
+                  : myReview
+                    ? "Tallenna muutokset"
+                    : "Lähetä arvostelu"}
+              </button>
+            </div>
           </div>
 
           {message && <p className="review-form-message">{message}</p>}

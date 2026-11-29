@@ -81,7 +81,7 @@ function App() {
             }
           />
         )}
-        
+
         {/^\/elokuvat\/\d+$/.test(currentPath) && (
           <MovieDetails user={user} />
         )}

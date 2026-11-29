@@ -6,6 +6,7 @@ import {
   editReview,
   getRecentMovieReviews,
   getMyReviewsController,
+  deleteMyReview,
 } from "../controllers/reviewController.js";
 
 const router = Router();
@@ -24,5 +25,8 @@ router.get("/:tmdbId", getMovieReviews);
 
 // PUT /api/reviews/:tmdbId - muokkaa omaa arvostelua
 router.put("/:tmdbId", editReview);
+
+// DELETE /api/reviews/:tmdbId - poistaa oman arvostelun
+router.delete("/:tmdbId", deleteMyReview);
 
 export default router;

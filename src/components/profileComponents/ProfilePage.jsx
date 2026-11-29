@@ -7,6 +7,8 @@ export default function ProfilePage({ user }) {
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [deletingReviewId, setDeletingReviewId] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
     if (!user) return
@@ -36,6 +38,47 @@ export default function ProfilePage({ user }) {
 
     fetchMyReviews()
   }, [user])
+
+  // poistetaan käyttäjän oma arvostelu
+  async function handleDeleteReview(review) {
+    const confirmed = window.confirm(
+      `Haluatko varmasti poistaa elokuvan "${review.movie_name}" arvostelusi?`
+    )
+
+    if (!confirmed) return
+
+    setDeletingReviewId(review.rating_id)
+    setDeleteError('')
+
+    try {
+      const response = await fetch(
+        `/api/reviews/${review.tmdb_id}`,
+        {
+          method: 'DELETE',
+          credentials: 'include'
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || 'Arvostelun poistaminen epäonnistui.'
+        )
+      }
+
+      setReviews((current) =>
+        current.filter(
+          (item) => item.rating_id !== review.rating_id
+        )
+      )
+    } catch (err) {
+      console.error(err)
+      setDeleteError(err.message)
+    } finally {
+      setDeletingReviewId(null)
+    }
+  }
 
   return (
     <div className="profiilisivu">
@@ -83,6 +126,8 @@ export default function ProfilePage({ user }) {
           {loading && <p>Ladataan arvosteluja...</p>}
 
           {error && <p>{error}</p>}
+
+          {deleteError && <p>{deleteError}</p>}
 
           {!loading && !error && reviews.length === 0 && (
             <p>Et ole vielä arvostellut yhtään elokuvaa.</p>
@@ -153,6 +198,17 @@ export default function ProfilePage({ user }) {
                       review.rating_updated_at || review.rating_created_at
                     ).toLocaleDateString('fi-FI')}
                   </span>
+
+                  <button
+                    type="button"
+                    className="review-delete-button"
+                    onClick={() => handleDeleteReview(review)}
+                    disabled={deletingReviewId === review.rating_id}
+                  >
+                    {deletingReviewId === review.rating_id
+                      ? 'Poistetaan...'
+                      : 'Poista arvostelu'}
+                  </button>
                 </div>
               </article>
             ))}

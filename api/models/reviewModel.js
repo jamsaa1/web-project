@@ -134,3 +134,16 @@ export async function getMyReviews(userId) {
 
   return result.rows;
 }
+
+// poistetaan käyttäjän oma arvostelu
+export async function deleteReview(userId, movieId) {
+  const result = await pool.query(
+    `DELETE FROM ratings_db
+     WHERE user_id = $1
+       AND movie_id = $2
+     RETURNING rating_id`,
+    [userId, movieId]
+  );
+
+  return result.rowCount > 0;
+}

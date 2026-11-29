@@ -4,23 +4,23 @@ import "./AboutUs.css";
 const features = [
   {
     number: "01",
-    title: "Discover",
+    title: "Löydä",
     description:
-      "Explore everything from timeless classics to hidden indie gems. Find your next favorite with movie discovery and advanced filters.",
+      "Tutustu kaikkeen ajattomista klassikoista indie-elokuvien piilotettuihin helmiin. Löydä seuraava suosikkisi elokuvahaun ja monipuolisten suodattimien avulla.",
     className: "about-feature-discover",
   },
   {
     number: "02",
-    title: "Share",
+    title: "Jaa",
     description:
-      "Make your movie opinions count. Rate films, write reviews, and exchange recommendations with other film lovers.",
+      "Anna mielipiteillesi merkitystä. Arvostele elokuvia, kirjoita arvioita ja vaihda suosituksia muiden elokuvaharrastajien kanssa.",
     className: "about-feature-share",
   },
   {
     number: "03",
-    title: "Connect",
+    title: "Yhdisty",
     description:
-      "Meet people who share your interests. Join discussions, discover communities, and make movie nights more social.",
+      "Tapaa ihmisiä, joilla on samat kiinnostuksen kohteet. Liity keskusteluihin, löydä yhteisöjä ja tee elokuvailloista sosiaalisempia.",
     className: "about-feature-connect",
   },
 ];
@@ -71,38 +71,38 @@ function AboutUs() {
         }}
       >
         <div className="moviety-about-hero-inner">
-          <p className="about-eyebrow">WELCOME TO MOVIETY</p>
+          <p className="about-eyebrow">TERVETULOA MOVIETYYN</p>
 
           <h1>
-            Movies bring
+            Elokuvat tuovat
             <br />
-            us <em>together.</em>
+            meidät <em>yhteen.</em>
           </h1>
 
           <p className="about-hero-description">
-            Discover movies. Share opinions. Connect with people.
+            Löydä elokuvia. Jaa mielipiteitä. Tutustu ihmisiin.
           </p>
 
           <a className="about-hero-link" href="/elokuvat">
-            Explore movies
+            Tutustu elokuviin
             <span aria-hidden="true">↗</span>
           </a>
         </div>
 
         <div className="about-hero-index" aria-hidden="true">
-          A STORY WORTH SHARING / 2026
+          TARINA, JOKA ANSAITSEE TULLA JAETUKSI / 2026
         </div>
       </header>
 
       {/* INTRO */}
       <section className="about-introduction">
         <div className="about-intro-heading">
-          <span className="about-section-kicker">01 / OUR STORY</span>
+          <span className="about-section-kicker">01 / TARINAMME</span>
 
           <h2>
-            More than
+            Enemmän kuin
             <br />
-            <span>just movies.</span>
+            <span>elokuvia.</span>
           </h2>
         </div>
 
@@ -112,15 +112,16 @@ function AboutUs() {
           </span>
 
           <p>
-            Welcome to our movie community, a place where film lovers come
-            together to discover new favorites, share their thoughts, and
-            connect through the magic of cinema.
+            Tervetuloa elokuvayhteisöömme, paikkaan jossa elokuvien ystävät
+            kokoontuvat löytämään uusia suosikkeja, jakamaan ajatuksiaan ja
+            tutustumaan toisiinsa elokuvien taian kautta.
           </p>
 
           <p>
-            Whether you're into action-packed blockbusters, timeless classics,
-            romantic comedies, or hidden indie gems, Moviety makes exploring
-            movies more personal and enjoyable.
+            Piditpä sitten toiminnantäyteisistä menestyselokuvista, ajattomista
+            klassikoista, romanttisista komedioista tai indie-elokuvien
+            piilotetuista helmistä, Moviety tekee elokuvien tutkimisesta
+            henkilökohtaisempaa ja hauskempaa.
           </p>
         </div>
       </section>
@@ -129,18 +130,18 @@ function AboutUs() {
       <section className="about-experience">
         <div className="about-section-heading">
           <div>
-            <span className="about-section-kicker">02 / THE EXPERIENCE</span>
+            <span className="about-section-kicker">02 / KOKEMUS</span>
 
             <h2>
-              Your movie world,
+              Sinun elokuvamaailmasi,
               <br />
-              <span>your way.</span>
+              <span>sinun tavallasi.</span>
             </h2>
           </div>
 
           <p>
-            One place to explore stories, express yourself, and find your
-            people.
+            Yksi paikka tarinoiden löytämiseen, itsensä ilmaisemiseen ja
+            samanhenkisten ihmisten kohtaamiseen.
           </p>
         </div>
 
@@ -164,7 +165,7 @@ function AboutUs() {
               </div>
 
               <div className="about-feature-bottom" aria-hidden="true">
-                MOVIETY EXPERIENCE
+                MOVIETY-KOKEMUS
                 <span>↗</span>
               </div>
             </article>
@@ -174,17 +175,18 @@ function AboutUs() {
 
       {/* STATEMENT */}
       <section className="about-statement">
-        <span className="about-section-kicker">THE IDEA BEHIND MOVIETY</span>
+        <span className="about-section-kicker">MOVIETYN IDEA</span>
 
         <blockquote>
-          Great movies are even
+          Hyvät elokuvat ovat vielä
           <br />
-          better when <em>shared.</em>
+          parempia, kun ne <em>jaetaan.</em>
         </blockquote>
 
         <p>
-          Our mission is simple: to bring movie enthusiasts together and make
-          discovering, discussing, and enjoying films a more social experience.
+          Tavoitteemme on yksinkertainen: tuoda elokuvien ystävät yhteen ja
+          tehdä elokuvien löytämisestä, niistä keskustelemisesta ja niiden
+          kokemisesta sosiaalisempaa.
         </p>
 
         <div className="about-statement-decoration" aria-hidden="true">
@@ -196,16 +198,16 @@ function AboutUs() {
       <section className="about-team-section">
         <div className="about-section-heading">
           <div>
-            <span className="about-section-kicker">03 / THE PEOPLE</span>
+            <span className="about-section-kicker">03 / IHMISET</span>
 
             <h2>
-              Meet the
+              Tutustu
               <br />
-              <span>creators.</span>
+              <span>tekijöihin.</span>
             </h2>
           </div>
 
-          <p>Four ICT engineering students. One shared development project.</p>
+          <p>Neljä tieto- ja viestintätekniikan opiskelijaa. Yksi yhteinen projekti.</p>
         </div>
 
         <div className="about-team-grid">
@@ -218,7 +220,7 @@ function AboutUs() {
 
               <div className="about-member-info">
                 <h3>{member.name}</h3>
-                <p>Development Team</p>
+                <p>Kehitystiimi</p>
 
                 <div className="about-member-socials">
                   {member.github ? (
@@ -227,7 +229,7 @@ function AboutUs() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="about-social-link about-social-github"
-                      aria-label={`${member.name}'s GitHub`}
+                      aria-label={`${member.name}: GitHub`}
                     >
                       GitHub ↗
                     </a>
@@ -243,7 +245,7 @@ function AboutUs() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="about-social-link about-social-linkedin"
-                      aria-label={`${member.name}'s LinkedIn`}
+                      aria-label={`${member.name}: LinkedIn`}
                     >
                       LinkedIn ↗
                     </a>
@@ -262,71 +264,72 @@ function AboutUs() {
       {/* PROJECT INFORMATION */}
       <section className="about-project-section">
         <div className="about-project-heading">
-          <span className="about-section-kicker">04 / BEHIND THE PROJECT</span>
+          <span className="about-section-kicker">04 / PROJEKTIN TAUSTALLA</span>
 
           <h2>
-            Made for learning.
+            Oppimisen vuoksi tehty.
             <br />
-            Built for movie lovers.
+            Elokuvien ystäville rakennettu.
           </h2>
         </div>
 
         <div className="about-project-details">
           <div className="about-project-fact">
-            <span>INSTITUTION</span>
-            <strong>Oulu University of Applied Sciences</strong>
+            <span>OPPILAITOS</span>
+            <strong>Oulun ammattikorkeakoulu</strong>
             <small className="about-programme-finnish">
-              Oulun ammattikorkeakoulu
+              Oulu University of Applied Sciences
             </small>
           </div>
 
           <div className="about-project-fact">
-            <span>PROGRAMME</span>
-            <strong>ICT Engineering</strong>
+            <span>KOULUTUSOHJELMA</span>
+            <strong>Tieto- ja viestintätekniikka</strong>
             <small className="about-programme-finnish">
-              Tieto- ja viestintätekniikka
+              ICT Engineering
             </small>
           </div>
 
           <div className="about-project-fact">
-            <span>PROJECT</span>
-            <strong>Web Application Development</strong>
+            <span>PROJEKTI</span>
+            <strong>Web-sovelluksen kehittäminen</strong>
             <small className="about-programme-finnish">
-              Web-ohjelmoinnin sovellusprojekti
+              Web Application Development
             </small>
           </div>
 
           <div className="about-project-fact">
-            <span>YEAR</span>
+            <span>VUOSI</span>
             <strong>2026</strong>
           </div>
         </div>
 
         <p className="about-project-note">
-          Moviety is developed as an educational and demonstration project by
-          ICT engineering students at Oulu University of Applied Sciences
-          (OAMK), Finland. The project is not intended for commercial use.
+          Moviety on Oulun ammattikorkeakoulun (OAMK) tieto- ja
+          viestintätekniikan opiskelijoiden toteuttama opinto- ja
+          esittelyprojekti. Projektia ei ole tarkoitettu kaupalliseen käyttöön.
         </p>
 
         <p className="about-project-note">
-          Movie data and images may be provided by third-party services,
-          including The Movie Database (TMDB). This product uses the TMDB API
-          but is not endorsed or certified by TMDB.
+          Elokuvatiedot ja kuvat voivat olla peräisin kolmansien osapuolten
+          palveluista, kuten The Movie Database (TMDB) -palvelusta. Tämä tuote
+          käyttää TMDB:n rajapintaa, mutta TMDB ei ole hyväksynyt tai
+          sertifioinut sitä.
         </p>
       </section>
 
       {/* FINAL CTA */}
       <section className="about-final-cta">
-        <span>YOUR NEXT FAVORITE FILM IS WAITING</span>
+        <span>SEURAAVA SUOSIKKIELOKUVASI ODOTTAA</span>
 
         <h2>
-          Ready for the
+          Valmiina
           <br />
-          next scene?
+          seuraavaan kohtaukseen?
         </h2>
 
         <a href="/elokuvat">
-          Discover movies
+          Tutustu elokuviin
           <span aria-hidden="true">↗</span>
         </a>
       </section>
