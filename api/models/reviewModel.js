@@ -147,3 +147,29 @@ export async function deleteReview(userId, movieId) {
 
   return result.rowCount > 0;
 }
+
+// hakee käyttäjän julkiset arvostelut
+export async function getPublicReviewsByUser(userId) {
+  const result = await pool.query(
+    `SELECT
+       r.rating_id,
+       r.rating_starsnumber,
+       r.rating_text,
+       r.rating_created_at,
+       r.rating_updated_at,
+       m.tmdb_id,
+       m.movie_name,
+       m.movie_year
+     FROM ratings_db r
+     JOIN movies_db m ON r.movie_id = m.movie_id
+     JOIN users_db u ON r.user_id = u.user_id
+     WHERE r.user_id = $1
+       AND r.rating_visibility = 'public'
+       AND u.user_isactive = TRUE
+       AND u.user_privacy = 'public'
+     ORDER BY r.rating_created_at DESC`,
+    [userId]
+  );
+
+  return result.rows;
+}
