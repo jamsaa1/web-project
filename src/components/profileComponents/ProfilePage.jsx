@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-
 import Logout from '../Logout'
 import '../RecentReviews.css'
 import './ProfilePage.css'
@@ -39,47 +38,43 @@ export default function ProfilePage({ user }) {
   }, [user])
 
   return (
-    <div>
+    <div className="profiilisivu">
       <h1 id="Otsikko">Oma profiili</h1>
 
-      <div className="toimintoNapit">
-        {user ? (
-          <>
-            <p>Tervetuloa, {user.name}!</p>
-            <Logout />
-          </>
-        ) : (
-          <>
-            <a
-              href="/kirjaudu"
-              className="nav-link"
-              style={{
-                color: '#000',
-                background: 'rgb(35, 102, 109)',
-                width: '50%',
-                padding: '5px',
-                margin: '25px'
-              }}
-            >
-              Kirjaudu sisään
-            </a>
+      {user ? (
+        <>
+          <div className="profiilitiedot">
+            <div className="profiilikuva">👤</div>
+            <h2>{user.name}</h2>
+          </div>
 
-            <a
-              href="/profiili/rekisteroidy"
-              className="nav-link"
-              style={{
-                color: '#000',
-                background: 'rgb(35, 102, 109)',
-                width: '50%',
-                padding: '5px',
-                margin: '25px'
-              }}
-            >
-              Rekisteröidy
-            </a>
-          </>
-        )}
-      </div>
+          <div className="profiilisisalto">
+            <section className="profiiliosio">
+              <h3>Omat listat (0)</h3>
+              <p>Sinulla ei ole vielä elokuvalistoja.</p>
+            </section>
+
+            <section className="profiiliosio">
+              <h3>Omat ryhmät (0)</h3>
+              <p>Et kuulu vielä yhteenkään ryhmään.</p>
+            </section>
+          </div>
+
+          <div className="toimintoNapit">
+            <Logout />
+          </div>
+        </>
+      ) : (
+        <div className="toimintoNapit">
+          <a href="/kirjaudu" className="nav-link">
+            Kirjaudu sisään
+          </a>
+
+          <a href="/profiili/rekisteroidy" className="nav-link">
+            Rekisteröidy
+          </a>
+        </div>
+      )}
 
       {user && (
         <section className="my-reviews">
