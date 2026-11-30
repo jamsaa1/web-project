@@ -6,6 +6,7 @@ import unlockIcon from "../assets/icons/unlock.svg";
 import filmIcon from "../assets/icons/film.svg";
 import "./GroupDetails.css";
 import GroupMembers from "./GroupMembers";
+import CreateGroupModal from "./CreateGroupModal";
 
 function GroupDetails() {
   const groupId = window.location.pathname.split("/")[2];
@@ -14,6 +15,8 @@ function GroupDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [leaving, setLeaving] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Haetaan ryhmän tiedot
   useEffect(() => {
@@ -67,6 +70,48 @@ function GroupDetails() {
       alert(error.message);
     } finally {
       setLeaving(false);
+    }
+  }
+
+  // Päivitetään ryhmän tiedot muokkauksen jälkeen
+  function handleGroupUpdated(updatedGroup) {
+    setGroup((previous) => ({
+      ...previous,
+      ...updatedGroup,
+    }));
+
+    setShowEditModal(false);
+  }
+
+  // Poistetaan ryhmä
+  async function handleDeleteGroup() {
+    const confirmed = window.confirm(
+      `Haluatko varmasti poistaa ryhmän ${group.group_name}?\n\n` +
+        "Kaikki ryhmän tiedot poistetaan pysyvästi. " +
+        "Toimintoa ei voi peruuttaa."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+
+      const response = await fetch(`/api/groups/${groupId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Ryhmän poistaminen epäonnistui");
+      }
+
+      window.location.href = "/ryhmat";
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -125,14 +170,36 @@ function GroupDetails() {
 
           {group.is_member && (
             <div className="group-details-actions">
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="group-edit-button"
+                  onClick={() => setShowEditModal(true)}
+                  disabled={deleting || leaving}
+                >
+                  Muokkaa ryhmää
+                </button>
+              )}
+
               <button
                 type="button"
                 className="group-leave-button"
                 onClick={handleLeaveGroup}
-                disabled={leaving}
+                disabled={leaving || deleting}
               >
                 {leaving ? "Poistutaan..." : "Poistu ryhmästä"}
               </button>
+
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="group-delete-button"
+                  onClick={handleDeleteGroup}
+                  disabled={deleting || leaving}
+                >
+                  {deleting ? "Poistetaan..." : "Poista ryhmä"}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -167,6 +234,14 @@ function GroupDetails() {
             <GroupMembers groupId={groupId} />
           </div>
         </>
+      )}
+
+      {showEditModal && isAdmin && (
+        <CreateGroupModal
+          group={group}
+          onClose={() => setShowEditModal(false)}
+          onCreated={handleGroupUpdated}
+        />
       )}
     </div>
   );

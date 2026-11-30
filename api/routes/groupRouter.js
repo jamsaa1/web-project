@@ -8,6 +8,8 @@ import {
   getGroupDetails,
   getMembers,
   leaveUserGroup,
+  editGroup,
+  removeGroup,
 } from "../controllers/groupController.js";
 
 const router = Router();
@@ -32,5 +34,11 @@ router.post("/:groupId/join", joinPublicGroup);
 
 // Poistutaan ryhmästä
 router.delete("/:groupId/leave", leaveUserGroup);
+
+// Muokataan ryhmää
+router.put("/:groupId", editGroup);
+
+// Poistetaan ryhmä
+router.delete("/:groupId", removeGroup);
 
 export default router;

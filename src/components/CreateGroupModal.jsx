@@ -1,10 +1,16 @@
 import { useState } from "react";
 import "./CreateGroupModal.css";
 
-function CreateGroupModal({ onClose, onCreated }) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState("private");
+function CreateGroupModal({ onClose, onCreated, group = null }) {
+  const isEditing = group !== null;
+
+  const [name, setName] = useState(group?.group_name || "");
+  const [description, setDescription] = useState(
+    group?.group_description || ""
+  );
+  const [visibility, setVisibility] = useState(
+    group?.group_visibility || "private"
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -16,18 +22,21 @@ function CreateGroupModal({ onClose, onCreated }) {
     setError(null);
 
     try {
-      const response = await fetch("/api/groups", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          description: description.trim(),
-          visibility,
-        }),
-      });
+      const response = await fetch(
+        isEditing ? `/api/groups/${group.group_id}` : "/api/groups",
+        {
+          method: isEditing ? "PUT" : "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            description: description.trim(),
+            visibility,
+          }),
+        }
+      );
 
       const data = await response.json();
 
@@ -51,7 +60,9 @@ function CreateGroupModal({ onClose, onCreated }) {
         aria-modal="true"
         aria-labelledby="create-group-title"
       >
-        <h2 id="create-group-title">Luo uusi ryhmä</h2>
+        <h2 id="create-group-title">
+          {isEditing ? "Muokkaa ryhmää" : "Luo uusi ryhmä"}
+        </h2>
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="group-name">Ryhmän nimi *</label>
@@ -122,7 +133,13 @@ function CreateGroupModal({ onClose, onCreated }) {
             </button>
 
             <button type="submit" disabled={loading || !name.trim()}>
-              {loading ? "Luodaan..." : "Luo ryhmä"}
+              {loading
+                ? isEditing
+                  ? "Tallennetaan..."
+                  : "Luodaan..."
+                : isEditing
+                ? "Tallenna"
+                : "Luo ryhmä"}
             </button>
           </div>
         </form>

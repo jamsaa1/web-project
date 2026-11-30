@@ -249,3 +249,145 @@ export async function leaveGroup(groupId, userId) {
     client.release();
   }
 }
+
+// Päivitetään ryhmän tiedot
+export async function updateGroup(
+  groupId,
+  userId,
+  name,
+  description,
+  visibility
+) {
+  const result = await pool.query(
+    `UPDATE groups_db AS g
+       SET
+         group_name = $3,
+         group_description = $4,
+         group_visibility = $5
+       WHERE g.group_id = $1
+         AND EXISTS (
+           SELECT 1
+           FROM groupmembers_db gm
+           WHERE gm.group_id = g.group_id
+             AND gm.user_id = $2
+             AND gm.member_role = 'admin'
+         )
+       RETURNING g.*`,
+    [groupId, userId, name, description, visibility]
+  );
+
+  return result.rows[0] || null;
+}
+
+// Poistetaan ryhmä ja siihen liittyvät tiedot
+export async function deleteGroup(groupId, userId) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Lukitaan ryhmä
+    await client.query(
+      `SELECT group_id
+         FROM groups_db
+         WHERE group_id = $1
+         FOR UPDATE`,
+      [groupId]
+    );
+
+    // Tarkistetaan ylläpitäjän oikeudet
+    const permission = await client.query(
+      `SELECT groupmember_id
+         FROM groupmembers_db
+         WHERE group_id = $1
+           AND user_id = $2
+           AND member_role = 'admin'`,
+      [groupId, userId]
+    );
+
+    if (permission.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return false;
+    }
+
+    // Poistetaan ryhmän listojen elokuvat
+    await client.query(
+      `DELETE FROM listmovies_db
+         WHERE list_id IN (
+           SELECT list_id
+           FROM lists_db
+           WHERE owner_group_id = $1
+         )`,
+      [groupId]
+    );
+
+    // Poistetaan ryhmän tapahtumien osallistujat
+    await client.query(
+      `DELETE FROM eventattendees_db
+         WHERE event_id IN (
+           SELECT event_id
+           FROM movieevents_db
+           WHERE group_id = $1
+         )`,
+      [groupId]
+    );
+
+    // Poistetaan ryhmän listat
+    await client.query(
+      `DELETE FROM lists_db
+         WHERE owner_group_id = $1`,
+      [groupId]
+    );
+
+    // Poistetaan ryhmän tapahtumat
+    await client.query(
+      `DELETE FROM movieevents_db
+         WHERE group_id = $1`,
+      [groupId]
+    );
+
+    // Poistetaan ryhmän kutsut
+    await client.query(
+      `DELETE FROM groupinvitations_db
+         WHERE group_id = $1`,
+      [groupId]
+    );
+
+    // Poistetaan ryhmän äänet
+    await client.query(
+      `DELETE FROM groupvotes_db
+         WHERE group_id = $1`,
+      [groupId]
+    );
+
+    // Poistetaan ryhmän viestit
+    await client.query(
+      `DELETE FROM groupmessages_db
+         WHERE group_id = $1`,
+      [groupId]
+    );
+
+    // Poistetaan ryhmän jäsenyydet
+    await client.query(
+      `DELETE FROM groupmembers_db
+         WHERE group_id = $1`,
+      [groupId]
+    );
+
+    // Poistetaan itse ryhmä
+    await client.query(
+      `DELETE FROM groups_db
+         WHERE group_id = $1`,
+      [groupId]
+    );
+
+    await client.query("COMMIT");
+
+    return true;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
