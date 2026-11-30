@@ -84,7 +84,7 @@ function App() {
         )}
 
         {/^\/ryhmat\/\d+$/.test(currentPath) && !checkingLogin && (
-          <GroupDetails />
+          <GroupDetails user={user} />
         )}
 
         {currentPath === "/profiili" && !checkingLogin && (

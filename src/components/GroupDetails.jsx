@@ -8,7 +8,7 @@ import "./GroupDetails.css";
 import GroupMembers from "./GroupMembers";
 import CreateGroupModal from "./CreateGroupModal";
 
-function GroupDetails() {
+function GroupDetails({ user }) {
   const groupId = window.location.pathname.split("/")[2];
 
   const [group, setGroup] = useState(null);
@@ -113,6 +113,14 @@ function GroupDetails() {
     } finally {
       setDeleting(false);
     }
+  }
+
+  // Päivitetään ryhmän jäsenmäärä
+  function handleMemberRemoved() {
+    setGroup((previous) => ({
+      ...previous,
+      member_count: Math.max(0, Number(previous.member_count) - 1),
+    }));
   }
 
   if (loading) {
@@ -231,7 +239,12 @@ function GroupDetails() {
               <p>Toiminto tulossa myöhemmin.</p>
             </section>
 
-            <GroupMembers groupId={groupId} />
+            <GroupMembers
+              groupId={groupId}
+              isAdmin={isAdmin}
+              currentUserId={user?.id}
+              onMemberRemoved={handleMemberRemoved}
+            />
           </div>
         </>
       )}

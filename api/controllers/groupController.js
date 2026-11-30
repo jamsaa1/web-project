@@ -8,6 +8,8 @@ import {
   leaveGroup,
   updateGroup,
   deleteGroup,
+  removeGroupMember,
+  updateGroupMemberRole,
 } from "../models/groupModel.js";
 
 // GET: haetaan kaikki julkiset ryhmät
@@ -348,6 +350,172 @@ export async function removeGroup(req, res) {
 
     return res.status(500).json({
       error: "Ryhmän poistaminen epäonnistui",
+    });
+  }
+}
+
+// Poistetaan jäsen ryhmästä
+export async function removeMember(req, res) {
+  try {
+    const adminId = req.session.userId;
+    const groupId = Number(req.params.groupId);
+    const memberId = Number(req.params.userId);
+
+    // Tarkistetaan kirjautuminen
+    if (!adminId) {
+      return res.status(401).json({
+        error: "Kirjaudu ensin sisään",
+      });
+    }
+
+    // Tarkistetaan tunnisteet
+    if (
+      !Number.isInteger(groupId) ||
+      groupId <= 0 ||
+      !Number.isInteger(memberId) ||
+      memberId <= 0
+    ) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmän tai käyttäjän tunniste",
+      });
+    }
+
+    const result = await removeGroupMember(groupId, adminId, memberId);
+
+    if (result === "not_found") {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    if (result === "forbidden") {
+      return res.status(403).json({
+        error: "Sinulla ei ole oikeutta poistaa jäseniä",
+      });
+    }
+
+    if (result === "cannot_remove_self") {
+      return res.status(409).json({
+        error: "Et voi poistaa itseäsi tällä toiminnolla",
+      });
+    }
+
+    if (result === "not_member") {
+      return res.status(404).json({
+        error: "Jäsentä ei löytynyt",
+      });
+    }
+
+    if (result === "success") {
+      return res.status(200).json({
+        message: "Jäsen on poistettu ryhmästä",
+      });
+    }
+
+    return res.status(500).json({
+      error: "Tuntematon virhe",
+    });
+  } catch (error) {
+    console.error("removeMember:", error);
+
+    return res.status(500).json({
+      error: "Jäsenen poistaminen epäonnistui",
+    });
+  }
+}
+
+// Muutetaan ryhmän jäsenen roolia
+export async function changeMemberRole(req, res) {
+  try {
+    const adminId = req.session.userId;
+    const groupId = Number(req.params.groupId);
+    const memberId = Number(req.params.userId);
+    const newRole = req.body?.role;
+
+    // Tarkistetaan kirjautuminen
+    if (!adminId) {
+      return res.status(401).json({
+        error: "Kirjaudu ensin sisään",
+      });
+    }
+
+    // Tarkistetaan tunnisteet
+    if (
+      !Number.isInteger(groupId) ||
+      groupId <= 0 ||
+      !Number.isInteger(memberId) ||
+      memberId <= 0
+    ) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmän tai käyttäjän tunniste",
+      });
+    }
+
+    // Tarkistetaan uusi rooli
+    if (!["admin", "member"].includes(newRole)) {
+      return res.status(400).json({
+        error: "Virheellinen rooli",
+      });
+    }
+
+    const result = await updateGroupMemberRole(
+      groupId,
+      adminId,
+      memberId,
+      newRole
+    );
+
+    if (result === "not_found") {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    if (result === "forbidden") {
+      return res.status(403).json({
+        error: "Sinulla ei ole oikeutta muuttaa jäsenten rooleja",
+      });
+    }
+
+    if (result === "cannot_change_self") {
+      return res.status(409).json({
+        error: "Et voi muuttaa omaa rooliasi",
+      });
+    }
+
+    if (result === "not_member") {
+      return res.status(404).json({
+        error: "Jäsentä ei löytynyt",
+      });
+    }
+
+    if (result === "last_admin") {
+      return res.status(409).json({
+        error: "Ryhmällä täytyy olla vähintään yksi ylläpitäjä",
+      });
+    }
+
+    if (result === "invalid_role") {
+      return res.status(400).json({
+        error: "Virheellinen rooli",
+      });
+    }
+
+    if (result === "success") {
+      return res.status(200).json({
+        message: "Jäsenen rooli on päivitetty",
+        member_role: newRole,
+      });
+    }
+
+    return res.status(500).json({
+      error: "Tuntematon virhe",
+    });
+  } catch (error) {
+    console.error("changeMemberRole:", error);
+
+    return res.status(500).json({
+      error: "Jäsenen roolin muuttaminen epäonnistui",
     });
   }
 }

@@ -77,3 +77,29 @@
     flex-shrink: 0;
     white-space: nowrap;
   }
+
+
+/* Jäsenen roolin muuttaminen */
+
+.group-member-role-button {
+    background-color: var(--color-accent);
+    color: var(--color-background);
+    border: 1px solid var(--color-accent);
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .group-member-role-button:hover:not(:disabled) {
+    background-color: var(--color-background);
+    color: var(--color-accent);
+  }
+  
+  .group-member-role-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  

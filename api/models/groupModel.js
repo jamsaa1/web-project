@@ -391,3 +391,181 @@ export async function deleteGroup(groupId, userId) {
     client.release();
   }
 }
+
+// Poistetaan jäsen ryhmästä
+export async function removeGroupMember(groupId, adminId, memberId) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Lukitaan ryhmä samanaikaisten muutosten estämiseksi
+    const groupResult = await client.query(
+      `SELECT group_id
+         FROM groups_db
+         WHERE group_id = $1
+         FOR UPDATE`,
+      [groupId]
+    );
+
+    if (groupResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    // Tarkistetaan ylläpitäjän oikeudet
+    const adminResult = await client.query(
+      `SELECT member_role
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2
+         AND member_role = 'admin'`,
+      [groupId, adminId]
+    );
+
+    if (adminResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "forbidden";
+    }
+
+    // Ylläpitäjä ei voi poistaa itseään tällä toiminnolla
+    if (Number(adminId) === Number(memberId)) {
+      await client.query("ROLLBACK");
+      return "cannot_remove_self";
+    }
+
+    // Tarkistetaan poistettavan jäsenen rooli
+    const memberResult = await client.query(
+      `SELECT member_role
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2`,
+      [groupId, memberId]
+    );
+
+    if (memberResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_member";
+    }
+
+    // Poistetaan jäsen ryhmästä
+    await client.query(
+      `DELETE FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2`,
+      [groupId, memberId]
+    );
+
+    await client.query("COMMIT");
+
+    return "success";
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+// Muutetaan ryhmän jäsenen roolia
+export async function updateGroupMemberRole(
+  groupId,
+  adminId,
+  memberId,
+  newRole
+) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Tarkistetaan uusi rooli
+    if (!["admin", "member"].includes(newRole)) {
+      await client.query("ROLLBACK");
+      return "invalid_role";
+    }
+
+    // Lukitaan ryhmä
+    const groupResult = await client.query(
+      `SELECT group_id
+         FROM groups_db
+         WHERE group_id = $1
+         FOR UPDATE`,
+      [groupId]
+    );
+
+    if (groupResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    // Tarkistetaan ylläpitäjän oikeudet
+    const adminResult = await client.query(
+      `SELECT member_role
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2
+         AND member_role = 'admin'`,
+      [groupId, adminId]
+    );
+
+    if (adminResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "forbidden";
+    }
+
+    // Ylläpitäjä ei voi muuttaa omaa rooliaan
+    if (Number(adminId) === Number(memberId)) {
+      await client.query("ROLLBACK");
+      return "cannot_change_self";
+    }
+
+    // Tarkistetaan jäsenen nykyinen rooli
+    const memberResult = await client.query(
+      `SELECT member_role
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2`,
+      [groupId, memberId]
+    );
+
+    if (memberResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_member";
+    }
+
+    // Varmistetaan, että ryhmään jää ylläpitäjä
+    if (memberResult.rows[0].member_role === "admin" && newRole === "member") {
+      const adminCount = await client.query(
+        `SELECT COUNT(*)::int AS count
+           FROM groupmembers_db
+           WHERE group_id = $1
+           AND member_role = 'admin'`,
+        [groupId]
+      );
+
+      if (adminCount.rows[0].count <= 1) {
+        await client.query("ROLLBACK");
+        return "last_admin";
+      }
+    }
+
+    // Päivitetään jäsenen rooli
+    await client.query(
+      `UPDATE groupmembers_db
+         SET member_role = $3
+         WHERE group_id = $1
+         AND user_id = $2`,
+      [groupId, memberId, newRole]
+    );
+
+    await client.query("COMMIT");
+
+    return "success";
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}

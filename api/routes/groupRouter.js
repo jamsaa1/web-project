@@ -10,6 +10,8 @@ import {
   leaveUserGroup,
   editGroup,
   removeGroup,
+  removeMember,
+  changeMemberRole,
 } from "../controllers/groupController.js";
 
 const router = Router();
@@ -40,5 +42,11 @@ router.put("/:groupId", editGroup);
 
 // Poistetaan ryhmä
 router.delete("/:groupId", removeGroup);
+
+// Poistetaan jäsen ryhmästä
+router.delete("/:groupId/members/:userId", removeMember);
+
+// Muutetaan ryhmän jäsenen roolia
+router.patch("/:groupId/members/:userId/role", changeMemberRole);
 
 export default router;
