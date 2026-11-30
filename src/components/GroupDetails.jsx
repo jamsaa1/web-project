@@ -7,6 +7,7 @@ import filmIcon from "../assets/icons/film.svg";
 import "./GroupDetails.css";
 import GroupMembers from "./GroupMembers";
 import CreateGroupModal from "./CreateGroupModal";
+import InviteMembersModal from "./InviteMembersModal";
 
 function GroupDetails({ user }) {
   const groupId = window.location.pathname.split("/")[2];
@@ -16,6 +17,7 @@ function GroupDetails({ user }) {
   const [error, setError] = useState(null);
   const [leaving, setLeaving] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [showInviteModal, setShowInviteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   // Haetaan ryhmän tiedot
@@ -182,6 +184,17 @@ function GroupDetails({ user }) {
                 <button
                   type="button"
                   className="group-edit-button"
+                  onClick={() => setShowInviteModal(true)}
+                  disabled={deleting || leaving}
+                >
+                  Kutsu jäseniä
+                </button>
+              )}
+
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="group-edit-button"
                   onClick={() => setShowEditModal(true)}
                   disabled={deleting || leaving}
                 >
@@ -254,6 +267,13 @@ function GroupDetails({ user }) {
           group={group}
           onClose={() => setShowEditModal(false)}
           onCreated={handleGroupUpdated}
+        />
+      )}
+
+      {showInviteModal && isAdmin && (
+        <InviteMembersModal
+          groupId={groupId}
+          onClose={() => setShowInviteModal(false)}
         />
       )}
     </div>

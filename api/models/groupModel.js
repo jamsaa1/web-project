@@ -488,9 +488,9 @@ export async function updateGroupMemberRole(
     // Lukitaan ryhmä
     const groupResult = await client.query(
       `SELECT group_id
-         FROM groups_db
-         WHERE group_id = $1
-         FOR UPDATE`,
+       FROM groups_db
+       WHERE group_id = $1
+       FOR UPDATE`,
       [groupId]
     );
 
@@ -502,10 +502,10 @@ export async function updateGroupMemberRole(
     // Tarkistetaan ylläpitäjän oikeudet
     const adminResult = await client.query(
       `SELECT member_role
-         FROM groupmembers_db
-         WHERE group_id = $1
-         AND user_id = $2
-         AND member_role = 'admin'`,
+       FROM groupmembers_db
+       WHERE group_id = $1
+       AND user_id = $2
+       AND member_role = 'admin'`,
       [groupId, adminId]
     );
 
@@ -523,9 +523,9 @@ export async function updateGroupMemberRole(
     // Tarkistetaan jäsenen nykyinen rooli
     const memberResult = await client.query(
       `SELECT member_role
-         FROM groupmembers_db
-         WHERE group_id = $1
-         AND user_id = $2`,
+       FROM groupmembers_db
+       WHERE group_id = $1
+       AND user_id = $2`,
       [groupId, memberId]
     );
 
@@ -538,9 +538,9 @@ export async function updateGroupMemberRole(
     if (memberResult.rows[0].member_role === "admin" && newRole === "member") {
       const adminCount = await client.query(
         `SELECT COUNT(*)::int AS count
-           FROM groupmembers_db
-           WHERE group_id = $1
-           AND member_role = 'admin'`,
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND member_role = 'admin'`,
         [groupId]
       );
 
@@ -553,11 +553,307 @@ export async function updateGroupMemberRole(
     // Päivitetään jäsenen rooli
     await client.query(
       `UPDATE groupmembers_db
-         SET member_role = $3
-         WHERE group_id = $1
-         AND user_id = $2`,
+       SET member_role = $3
+       WHERE group_id = $1
+       AND user_id = $2`,
       [groupId, memberId, newRole]
     );
+
+    await client.query("COMMIT");
+
+    return "success";
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+// Etsitään käyttäjiä, jotka voidaan kutsua ryhmään
+export async function searchInvitableUsers(groupId, adminId, search) {
+  const result = await pool.query(
+    `SELECT
+          u.user_id,
+          u.user_name
+       FROM users_db u
+       WHERE u.user_isactive = TRUE
+  
+         -- Tarkistetaan ylläpitäjän oikeudet
+         AND EXISTS (
+           SELECT 1
+           FROM groupmembers_db gm
+           WHERE gm.group_id = $1
+           AND gm.user_id = $2
+           AND gm.member_role = 'admin'
+         )
+  
+         -- Etsitään käyttäjänimen perusteella
+         AND u.user_name ILIKE $3
+  
+         -- Ei näytetä ryhmän nykyisiä jäseniä
+         AND NOT EXISTS (
+           SELECT 1
+           FROM groupmembers_db gm
+           WHERE gm.group_id = $1
+           AND gm.user_id = u.user_id
+         )
+  
+         -- Ei näytetä käyttäjiä, joilla on avoin kutsu
+         AND NOT EXISTS (
+           SELECT 1
+           FROM groupinvitations_db gi
+           WHERE gi.group_id = $1
+           AND gi.invited_user_id = u.user_id
+           AND gi.invitation_status = 'pending'
+         )
+  
+         -- Huomioidaan käyttäjien yksityisyys
+         AND u.user_privacy = 'public'
+  
+         -- Ei näytetä estettyjä käyttäjiä
+         AND NOT EXISTS (
+           SELECT 1
+           FROM userblocks_db ub
+           WHERE
+             (ub.blocker_id = $2
+              AND ub.blocked_user_id = u.user_id)
+             OR
+             (ub.blocker_id = u.user_id
+              AND ub.blocked_user_id = $2)
+         )
+  
+       ORDER BY u.user_name
+       LIMIT 20`,
+    [groupId, adminId, `%${search}%`]
+  );
+
+  return result.rows;
+}
+
+// Kutsutaan käyttäjä ryhmään
+export async function inviteGroupMember(groupId, adminId, invitedUserId) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Lukitaan ryhmä
+    const groupResult = await client.query(
+      `SELECT group_id
+         FROM groups_db
+         WHERE group_id = $1
+         FOR UPDATE`,
+      [groupId]
+    );
+
+    if (groupResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    // Tarkistetaan ylläpitäjän oikeudet
+    const adminResult = await client.query(
+      `SELECT user_id
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2
+         AND member_role = 'admin'`,
+      [groupId, adminId]
+    );
+
+    if (adminResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "forbidden";
+    }
+
+    // Tarkistetaan kutsuttava käyttäjä
+    const userResult = await client.query(
+      `SELECT user_id
+         FROM users_db
+         WHERE user_id = $1
+         AND user_isactive = TRUE
+         AND user_privacy = 'public'`,
+      [invitedUserId]
+    );
+
+    if (userResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "user_not_found";
+    }
+
+    // Tarkistetaan käyttäjien väliset estot
+    const blockedResult = await client.query(
+      `SELECT 1
+         FROM userblocks_db
+         WHERE
+           (blocker_id = $1 AND blocked_user_id = $2)
+           OR
+           (blocker_id = $2 AND blocked_user_id = $1)`,
+      [adminId, invitedUserId]
+    );
+
+    if (blockedResult.rowCount > 0) {
+      await client.query("ROLLBACK");
+      return "user_not_found";
+    }
+
+    // Tarkistetaan nykyinen jäsenyys
+    const memberResult = await client.query(
+      `SELECT user_id
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2`,
+      [groupId, invitedUserId]
+    );
+
+    if (memberResult.rowCount > 0) {
+      await client.query("ROLLBACK");
+      return "already_member";
+    }
+
+    // Tarkistetaan avoimet kutsut
+    const invitationResult = await client.query(
+      `SELECT invitation_id
+         FROM groupinvitations_db
+         WHERE group_id = $1
+         AND invited_user_id = $2
+         AND invitation_status = 'pending'`,
+      [groupId, invitedUserId]
+    );
+
+    if (invitationResult.rowCount > 0) {
+      await client.query("ROLLBACK");
+      return "already_invited";
+    }
+
+    // Luodaan uusi kutsu
+    await client.query(
+      `INSERT INTO groupinvitations_db (
+           group_id,
+           invited_user_id,
+           invited_by,
+           invitation_status
+         )
+         VALUES ($1, $2, $3, 'pending')`,
+      [groupId, invitedUserId, adminId]
+    );
+
+    await client.query("COMMIT");
+
+    return "success";
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+// Haetaan käyttäjän saapuneet kutsut
+export async function getMyGroupInvitations(userId) {
+  const result = await pool.query(
+    `SELECT
+          gi.invitation_id,
+          gi.group_id,
+          gi.invited_by,
+          gi.invitation_status,
+          gi.invitation_date,
+          g.group_name,
+          g.group_visibility,
+          u.user_name AS inviter_name
+       FROM groupinvitations_db gi
+  
+       JOIN groups_db g
+         ON gi.group_id = g.group_id
+  
+       JOIN users_db u
+         ON gi.invited_by = u.user_id
+  
+       WHERE gi.invited_user_id = $1
+         AND gi.invitation_status = 'pending'
+  
+       ORDER BY gi.invitation_date DESC`,
+    [userId]
+  );
+
+  return result.rows;
+}
+
+// Vastataan ryhmäkutsuun
+export async function respondToGroupInvitation(invitationId, userId, decision) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Tarkistetaan vastauksen kelvollisuus
+    if (!["accepted", "declined"].includes(decision)) {
+      await client.query("ROLLBACK");
+      return "invalid_decision";
+    }
+
+    // Haetaan käyttäjälle kuuluva kutsu
+    const invitationResult = await client.query(
+      `SELECT group_id
+         FROM groupinvitations_db
+         WHERE invitation_id = $1
+         AND invited_user_id = $2
+         AND invitation_status = 'pending'`,
+      [invitationId, userId]
+    );
+
+    if (invitationResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    const groupId = invitationResult.rows[0].group_id;
+
+    // Lukitaan ryhmä
+    const groupResult = await client.query(
+      `SELECT group_id
+         FROM groups_db
+         WHERE group_id = $1
+         FOR UPDATE`,
+      [groupId]
+    );
+
+    if (groupResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    // Päivitetään kutsun tila
+    const updatedInvitation = await client.query(
+      `UPDATE groupinvitations_db
+         SET invitation_status = $3
+         WHERE invitation_id = $1
+         AND invited_user_id = $2
+         AND invitation_status = 'pending'
+         RETURNING group_id`,
+      [invitationId, userId, decision]
+    );
+
+    if (updatedInvitation.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    // Lisätään käyttäjä ryhmään, jos kutsu hyväksytään
+    if (decision === "accepted") {
+      await client.query(
+        `INSERT INTO groupmembers_db (
+             group_id,
+             user_id,
+             member_role
+           )
+           VALUES ($1, $2, 'member')
+           ON CONFLICT (group_id, user_id)
+           DO NOTHING`,
+        [groupId, userId]
+      );
+    }
 
     await client.query("COMMIT");
 

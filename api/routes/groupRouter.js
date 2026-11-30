@@ -12,6 +12,10 @@ import {
   removeGroup,
   removeMember,
   changeMemberRole,
+  searchUsersForInvitation,
+  sendGroupInvitation,
+  getUserInvitations,
+  respondToInvitation,
 } from "../controllers/groupController.js";
 
 const router = Router();
@@ -21,6 +25,9 @@ router.get("/", getGroups);
 
 // Käyttäjän omat ryhmät
 router.get("/my", getUserGroups);
+
+// Haetaan käyttäjän saapuneet kutsut
+router.get("/invitations", getUserInvitations);
 
 // Ryhmän jäsenet
 router.get("/:groupId/members", getMembers);
@@ -49,4 +56,12 @@ router.delete("/:groupId/members/:userId", removeMember);
 // Muutetaan ryhmän jäsenen roolia
 router.patch("/:groupId/members/:userId/role", changeMemberRole);
 
+// Etsitään kutsuttavia käyttäjiä
+router.get("/:groupId/invitable-users", searchUsersForInvitation);
+
+// Lähetetään kutsu ryhmään
+router.post("/:groupId/invitations", sendGroupInvitation);
+
+// Vastataan ryhmäkutsuun
+router.patch("/invitations/:invitationId", respondToInvitation);
 export default router;

@@ -75,3 +75,55 @@
     background-color: var(--color-background);
     color: var(--color-text);
   }
+
+
+/* Jäsenten hallinta */
+
+.group-member-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  
+  .group-member-remove-button {
+    background-color: transparent;
+    color: #FFB4B4;
+    border: 1px solid #FFB4B4;
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .group-member-remove-button:hover:not(:disabled) {
+    background-color: #A52A2A;
+    color: var(--color-background);
+    border-color: #A52A2A;
+  }
+  
+  .group-member-remove-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Ryhmäkutsut ja omat ryhmät */
+
+.groups-right-column {
+    min-width: 0;
+  }
+  
+  @media (max-width: 1100px) {
+    .groups-right-column {
+      grid-column: 1 / -1;
+    }
+  }
+  
+  @media (max-width: 700px) {
+    .groups-right-column {
+      grid-column: auto;
+    }
+  }
+  

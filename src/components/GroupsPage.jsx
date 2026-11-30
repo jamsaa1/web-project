@@ -5,6 +5,7 @@ import GroupCard from "./GroupCard";
 import GroupFilters from "./GroupFilters";
 import MyGroups from "./MyGroups";
 import CreateGroupModal from "./CreateGroupModal";
+import GroupInvitations from "./GroupInvitations";
 
 import "./GroupsPage.css";
 
@@ -63,6 +64,11 @@ function GroupsPage({ user }) {
     setRefreshKey((previous) => previous + 1);
   }
 
+  // Päivitetään ryhmät kutsun hyväksymisen jälkeen
+  function handleInvitationAccepted() {
+    setRefreshKey((previous) => previous + 1);
+  }
+
   // Liitytään julkiseen ryhmään
   async function handleJoinGroup(groupId) {
     if (!user) {
@@ -114,7 +120,7 @@ function GroupsPage({ user }) {
         </p>
       )}
 
-      {!loading && !error && (
+      {!error && (
         <div className="groups-layout">
           <GroupFilters search={search} setSearch={setSearch} />
 
@@ -133,11 +139,21 @@ function GroupsPage({ user }) {
             ))}
           </section>
 
-          <MyGroups
-            groups={myGroups}
-            user={user}
-            onCreateGroup={() => setShowCreateModal(true)}
-          />
+          <div className="groups-right-column">
+            {user && (
+              <GroupInvitations
+                key={user.id}
+                user={user}
+                onAccepted={handleInvitationAccepted}
+              />
+            )}
+
+            <MyGroups
+              groups={myGroups}
+              user={user}
+              onCreateGroup={() => setShowCreateModal(true)}
+            />
+          </div>
         </div>
       )}
 

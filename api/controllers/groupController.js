@@ -10,6 +10,10 @@ import {
   deleteGroup,
   removeGroupMember,
   updateGroupMemberRole,
+  searchInvitableUsers,
+  inviteGroupMember,
+  getMyGroupInvitations,
+  respondToGroupInvitation,
 } from "../models/groupModel.js";
 
 // GET: haetaan kaikki julkiset ryhmät
@@ -516,6 +520,230 @@ export async function changeMemberRole(req, res) {
 
     return res.status(500).json({
       error: "Jäsenen roolin muuttaminen epäonnistui",
+    });
+  }
+}
+
+// Etsitään käyttäjiä ryhmään kutsumista varten
+export async function searchUsersForInvitation(req, res) {
+  try {
+    const adminId = req.session.userId;
+    const groupId = Number(req.params.groupId);
+    const search = typeof req.query.q === "string" ? req.query.q.trim() : "";
+
+    // Tarkistetaan kirjautuminen
+    if (!adminId) {
+      return res.status(401).json({
+        error: "Kirjaudu ensin sisään",
+      });
+    }
+
+    // Tarkistetaan ryhmän tunniste
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmän tunniste",
+      });
+    }
+
+    // Tarkistetaan hakusanan pituus
+    if (search.length < 2 || search.length > 50) {
+      return res.status(400).json({
+        error: "Hakusanan pituuden tulee olla 2–50 merkkiä",
+      });
+    }
+
+    // Tarkistetaan ryhmän käyttöoikeudet
+    const group = await getGroupById(groupId, adminId);
+
+    if (!group) {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    if (group.member_role !== "admin") {
+      return res.status(403).json({
+        error: "Sinulla ei ole oikeutta kutsua jäseniä",
+      });
+    }
+
+    // Haetaan kutsuttavat käyttäjät
+    const users = await searchInvitableUsers(groupId, adminId, search);
+
+    return res.status(200).json(users);
+  } catch (error) {
+    console.error("searchUsersForInvitation:", error);
+
+    return res.status(500).json({
+      error: "Käyttäjien hakeminen epäonnistui",
+    });
+  }
+}
+
+// Lähetetään kutsu ryhmään
+export async function sendGroupInvitation(req, res) {
+  try {
+    const adminId = req.session.userId;
+    const groupId = Number(req.params.groupId);
+    const invitedUserId = req.body?.userId;
+
+    // Tarkistetaan kirjautuminen
+    if (!adminId) {
+      return res.status(401).json({
+        error: "Kirjaudu ensin sisään",
+      });
+    }
+
+    // Tarkistetaan tunnisteet
+    if (
+      !Number.isInteger(groupId) ||
+      groupId <= 0 ||
+      !Number.isInteger(invitedUserId) ||
+      invitedUserId <= 0
+    ) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmän tai käyttäjän tunniste",
+      });
+    }
+
+    // Lähetetään kutsu
+    const result = await inviteGroupMember(groupId, adminId, invitedUserId);
+
+    if (result === "not_found") {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    if (result === "forbidden") {
+      return res.status(403).json({
+        error: "Sinulla ei ole oikeutta kutsua jäseniä",
+      });
+    }
+
+    if (result === "user_not_found") {
+      return res.status(404).json({
+        error: "Käyttäjää ei löytynyt",
+      });
+    }
+
+    if (result === "already_member") {
+      return res.status(409).json({
+        error: "Käyttäjä on jo ryhmän jäsen",
+      });
+    }
+
+    if (result === "already_invited") {
+      return res.status(409).json({
+        error: "Käyttäjälle on jo lähetetty kutsu",
+      });
+    }
+
+    if (result === "success") {
+      return res.status(201).json({
+        message: "Kutsu on lähetetty",
+      });
+    }
+
+    return res.status(500).json({
+      error: "Tuntematon virhe",
+    });
+  } catch (error) {
+    console.error("sendGroupInvitation:", error);
+
+    return res.status(500).json({
+      error: "Kutsun lähettäminen epäonnistui",
+    });
+  }
+}
+
+// Haetaan käyttäjän saapuneet ryhmäkutsut
+export async function getUserInvitations(req, res) {
+  try {
+    const userId = req.session.userId;
+
+    // Tarkistetaan kirjautuminen
+    if (!userId) {
+      return res.status(401).json({
+        error: "Kirjaudu ensin sisään",
+      });
+    }
+
+    // Haetaan käyttäjän avoimet kutsut
+    const invitations = await getMyGroupInvitations(userId);
+
+    return res.status(200).json(invitations);
+  } catch (error) {
+    console.error("getUserInvitations:", error);
+
+    return res.status(500).json({
+      error: "Kutsujen hakeminen epäonnistui",
+    });
+  }
+}
+
+// Vastataan ryhmäkutsuun
+export async function respondToInvitation(req, res) {
+  try {
+    const userId = req.session.userId;
+    const invitationId = Number(req.params.invitationId);
+    const decision = req.body?.decision;
+
+    // Tarkistetaan kirjautuminen
+    if (!userId) {
+      return res.status(401).json({
+        error: "Kirjaudu ensin sisään",
+      });
+    }
+
+    // Tarkistetaan kutsun tunniste
+    if (!Number.isInteger(invitationId) || invitationId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen kutsun tunniste",
+      });
+    }
+
+    // Tarkistetaan vastaus
+    if (!["accepted", "declined"].includes(decision)) {
+      return res.status(400).json({
+        error: "Virheellinen vastaus",
+      });
+    }
+
+    const result = await respondToGroupInvitation(
+      invitationId,
+      userId,
+      decision
+    );
+
+    if (result === "not_found") {
+      return res.status(404).json({
+        error: "Kutsua ei löytynyt tai siihen on jo vastattu",
+      });
+    }
+
+    if (result === "invalid_decision") {
+      return res.status(400).json({
+        error: "Virheellinen vastaus",
+      });
+    }
+
+    if (result === "success") {
+      return res.status(200).json({
+        message:
+          decision === "accepted" ? "Kutsu on hyväksytty" : "Kutsu on hylätty",
+        invitation_status: decision,
+      });
+    }
+
+    return res.status(500).json({
+      error: "Tuntematon virhe",
+    });
+  } catch (error) {
+    console.error("respondToInvitation:", error);
+
+    return res.status(500).json({
+      error: "Kutsuun vastaaminen epäonnistui",
     });
   }
 }
