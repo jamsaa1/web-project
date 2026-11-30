@@ -1,0 +1,64 @@
+
+.group-filters-panel {
+    background-color: var(--color-text);
+    color: var(--color-background);
+    padding: 18px;
+    border-radius: 8px;
+  }
+  
+  .group-filters-panel label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  
+  .group-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+  
+    border: 1px solid var(--color-background);
+    border-radius: 5px;
+  }
+  
+  .group-search img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) invert(1);
+  }
+  
+  .group-search input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--color-background);
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  
+  .group-search input::placeholder {
+    color: var(--color-background);
+    opacity: 0.6;
+  }
+  
+  .group-clear-filters {
+    width: 100%;
+    margin-top: 20px;
+    padding: 10px;
+  
+    background: transparent;
+    color: var(--color-background);
+    font-family: var(--font-body);
+  
+    border: 1px solid var(--color-accent);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .group-clear-filters:hover {
+    background-color: var(--color-accent);
+    color: var(--color-text);
+  }
+  

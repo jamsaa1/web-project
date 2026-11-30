@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import GroupHero from "./components/GroupHero";
+import GroupsPage from "./components/GroupsPage";
 import MovieSearch from "./components/MovieSearch";
 import RecommendedMovies from "./components/RecommendedMovies";
 import RecentReviews from "./components/RecentReviews";
@@ -78,7 +78,9 @@ function App() {
 
         {/^\/elokuvat\/\d+$/.test(currentPath) && <MovieDetails />}
 
-        {currentPath === "/ryhmat" && <GroupHero />}
+        {currentPath === "/ryhmat" && !checkingLogin && (
+          <GroupsPage user={user} />
+        )}
 
         {currentPath === "/profiili" && !checkingLogin && (
           <ProfilePage user={user} />

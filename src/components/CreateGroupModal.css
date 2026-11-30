@@ -1,0 +1,120 @@
+
+.create-group-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    background: rgba(0, 0, 0, 0.6);
+    padding: 20px;
+  }
+  
+  .create-group-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+  
+    background: var(--color-primary);
+    color: var(--color-background);
+  
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  }
+  
+  .create-group-modal h2 {
+    margin: 0 0 25px;
+    font-size: 26px;
+    color: var(--color-background);
+  }
+  
+  .create-group-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .create-group-modal input[type="text"],
+  .create-group-modal textarea {
+    width: 100%;
+    padding: 12px;
+  
+    background: var(--color-background);
+    color: var(--color-text);
+  
+    font-family: var(--font-body);
+    font-size: 15px;
+  
+    border: none;
+    border-radius: 5px;
+  }
+  
+  .create-group-modal textarea {
+    resize: vertical;
+  }
+  
+  .create-group-modal fieldset {
+    margin: 10px 0;
+    padding: 15px;
+  
+    border: 1px solid rgba(255, 241, 214, 0.4);
+    border-radius: 6px;
+  }
+  
+  .group-radio {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 12px 0;
+    cursor: pointer;
+  }
+  
+  .group-radio input {
+    accent-color: var(--color-accent);
+  }
+  
+  .group-radio small {
+    display: block;
+    margin-top: 5px;
+    opacity: 0.85;
+  }
+  
+  .create-group-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  
+  .create-group-actions button {
+    padding: 10px 20px;
+    font-family: var(--font-body);
+    font-size: 15px;
+  
+    border-radius: 5px;
+    border: 1px solid var(--color-background);
+    background: transparent;
+    color: var(--color-background);
+    cursor: pointer;
+  }
+  
+  .create-group-actions button[type="submit"] {
+    background: var(--color-accent);
+    color: var(--color-text);
+    border-color: var(--color-accent);
+    font-weight: 700;
+  }
+  
+  .create-group-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .create-group-error {
+    color: #ffcccc;
+  }
+  

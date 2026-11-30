@@ -1,0 +1,68 @@
+
+.groups-layout {
+    display: grid;
+  
+    grid-template-columns:
+      minmax(200px, 1fr)
+      minmax(0, 2.8fr)
+      minmax(240px, 1.2fr);
+  
+    align-items: start;
+    gap: 25px;
+  
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 25px 24px 50px;
+  
+    font-family: var(--font-body);
+  }
+  
+  .groups-layout > * {
+    min-width: 0;
+  }
+  
+  .groups-layout h2 {
+    font-size: 22px;
+    color: var(--color-text);
+    margin: 0 0 20px;
+  }
+  
+  .groups-status,
+  .groups-error {
+    text-align: center;
+    padding: 40px;
+  }
+  
+  .groups-error {
+    color: #b42318;
+  }
+  
+  /* Tablet */
+  
+  @media (max-width: 1100px) {
+    .groups-layout {
+      grid-template-columns:
+        minmax(180px, 1fr)
+        minmax(0, 2fr);
+    }
+  
+    .groups-layout .my-groups {
+      grid-column: 1 / -1;
+    }
+  }
+  
+  /* Mobiili */
+  
+  @media (max-width: 700px) {
+    .groups-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding: 20px 15px 40px;
+    }
+  
+    .groups-layout .my-groups {
+      grid-column: auto;
+    }
+  }
+  
