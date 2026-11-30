@@ -6,6 +6,8 @@ import {
   addGroup,
   joinPublicGroup,
   getGroupDetails,
+  getMembers,
+  leaveUserGroup,
 } from "../controllers/groupController.js";
 
 const router = Router();
@@ -16,6 +18,9 @@ router.get("/", getGroups);
 // Käyttäjän omat ryhmät
 router.get("/my", getUserGroups);
 
+// Ryhmän jäsenet
+router.get("/:groupId/members", getMembers);
+
 // Yksittäisen ryhmän tiedot
 router.get("/:groupId", getGroupDetails);
 
@@ -24,5 +29,8 @@ router.post("/", addGroup);
 
 // Liitytään ryhmään
 router.post("/:groupId/join", joinPublicGroup);
+
+// Poistutaan ryhmästä
+router.delete("/:groupId/leave", leaveUserGroup);
 
 export default router;

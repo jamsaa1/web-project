@@ -166,3 +166,8 @@
     }
   }
   
+  @media (max-width: 1000px) {
+    .group-details-content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }

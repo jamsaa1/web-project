@@ -4,8 +4,8 @@ import peopleIcon from "../assets/icons/people.svg";
 import lockIcon from "../assets/icons/lock.svg";
 import unlockIcon from "../assets/icons/unlock.svg";
 import filmIcon from "../assets/icons/film.svg";
-
 import "./GroupDetails.css";
+import GroupMembers from "./GroupMembers";
 
 function GroupDetails() {
   const groupId = window.location.pathname.split("/")[2];
@@ -13,6 +13,7 @@ function GroupDetails() {
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [leaving, setLeaving] = useState(false);
 
   // Haetaan ryhmän tiedot
   useEffect(() => {
@@ -38,6 +39,36 @@ function GroupDetails() {
 
     fetchGroup();
   }, [groupId]);
+
+  // Poistutaan ryhmästä
+  async function handleLeaveGroup() {
+    const confirmed = window.confirm(
+      `Haluatko varmasti poistua ryhmästä ${group.group_name}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setLeaving(true);
+
+      const response = await fetch(`/api/groups/${groupId}/leave`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Ryhmästä poistuminen epäonnistui");
+      }
+
+      window.location.href = "/ryhmat";
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setLeaving(false);
+    }
+  }
 
   if (loading) {
     return <p className="groups-status">Ladataan...</p>;
@@ -91,6 +122,19 @@ function GroupDetails() {
           </div>
 
           <p className="group-details-description">{group.group_description}</p>
+
+          {group.is_member && (
+            <div className="group-details-actions">
+              <button
+                type="button"
+                className="group-leave-button"
+                onClick={handleLeaveGroup}
+                disabled={leaving}
+              >
+                {leaving ? "Poistutaan..." : "Poistu ryhmästä"}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -120,10 +164,7 @@ function GroupDetails() {
               <p>Toiminto tulossa myöhemmin.</p>
             </section>
 
-            <aside className="group-details-members">
-              <h2>Jäsenet ({group.member_count})</h2>
-              <p>Jäsenlista tulossa myöhemmin.</p>
-            </aside>
+            <GroupMembers groupId={groupId} />
           </div>
         </>
       )}

@@ -156,3 +156,96 @@ export async function getGroupById(groupId, userId) {
 
   return result.rows[0] || null;
 }
+
+// Haetaan ryhmän jäsenet
+export async function getGroupMembers(groupId, userId) {
+  const result = await pool.query(
+    `SELECT
+        u.user_id,
+        u.user_name,
+        gm.member_role,
+        gm.joined_date
+      FROM groupmembers_db gm
+      JOIN users_db u
+        ON gm.user_id = u.user_id
+      WHERE gm.group_id = $1
+        AND EXISTS (
+          SELECT 1
+          FROM groupmembers_db membership
+          WHERE membership.group_id = $1
+            AND membership.user_id = $2
+        )
+      ORDER BY
+        CASE
+          WHEN gm.member_role = 'admin' THEN 0
+          ELSE 1
+        END,
+        u.user_name`,
+    [groupId, userId]
+  );
+
+  return result.rows;
+}
+
+// Poistutaan ryhmästä
+export async function leaveGroup(groupId, userId) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Lukitaan ryhmä samanaikaisten muutosten ajaksi
+    await client.query(
+      `SELECT group_id
+         FROM groups_db
+         WHERE group_id = $1
+         FOR UPDATE`,
+      [groupId]
+    );
+
+    const membership = await client.query(
+      `SELECT member_role
+         FROM groupmembers_db
+         WHERE group_id = $1
+           AND user_id = $2`,
+      [groupId, userId]
+    );
+
+    if (membership.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return { status: "not_member" };
+    }
+
+    // Ryhmään täytyy jäädä vähintään yksi ylläpitäjä
+    if (membership.rows[0].member_role === "admin") {
+      const admins = await client.query(
+        `SELECT COUNT(*)::int AS admin_count
+           FROM groupmembers_db
+           WHERE group_id = $1
+             AND member_role = 'admin'`,
+        [groupId]
+      );
+
+      if (admins.rows[0].admin_count <= 1) {
+        await client.query("ROLLBACK");
+        return { status: "last_admin" };
+      }
+    }
+
+    await client.query(
+      `DELETE FROM groupmembers_db
+         WHERE group_id = $1
+           AND user_id = $2`,
+      [groupId, userId]
+    );
+
+    await client.query("COMMIT");
+
+    return { status: "success" };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}

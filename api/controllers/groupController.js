@@ -4,6 +4,8 @@ import {
   createGroup,
   joinGroup,
   getGroupById,
+  getGroupMembers,
+  leaveGroup,
 } from "../models/groupModel.js";
 
 // GET: haetaan kaikki julkiset ryhmät
@@ -158,6 +160,84 @@ export async function getGroupDetails(req, res) {
 
     return res.status(500).json({
       error: "Ryhmän tietojen hakeminen epäonnistui",
+    });
+  }
+}
+
+// GET: haetaan ryhmän jäsenlista
+export async function getMembers(req, res) {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään nähdäksesi jäsenet",
+      });
+    }
+
+    const groupId = Number(req.params.groupId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    const members = await getGroupMembers(groupId, req.session.userId);
+
+    if (members.length === 0) {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    return res.json(members);
+  } catch (error) {
+    console.error("Get group members error:", error);
+
+    return res.status(500).json({
+      error: "Jäsenten hakeminen epäonnistui",
+    });
+  }
+}
+
+// DELETE: poistutaan ryhmästä
+export async function leaveUserGroup(req, res) {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään poistuaksesi ryhmästä",
+      });
+    }
+
+    const groupId = Number(req.params.groupId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    const result = await leaveGroup(groupId, req.session.userId);
+
+    if (result.status === "not_member") {
+      return res.status(404).json({
+        error: "Et kuulu tähän ryhmään",
+      });
+    }
+
+    if (result.status === "last_admin") {
+      return res.status(409).json({
+        error: "Ryhmän viimeinen ylläpitäjä ei voi poistua ryhmästä",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Olet poistunut ryhmästä",
+    });
+  } catch (error) {
+    console.error("Leave group error:", error);
+
+    return res.status(500).json({
+      error: "Ryhmästä poistuminen epäonnistui",
     });
   }
 }
