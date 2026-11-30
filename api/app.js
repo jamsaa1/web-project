@@ -8,6 +8,7 @@ import testRouter from "./routes/testRouter.js";
 import movieRouter from "./routes/movieRouter.js";
 import reviewRouter from "./routes/reviewRouter.js";
 import authRouter from "./routes/authRouter.js";
+import listRouter from "./routes/listRouter.js";
 import userRouter from "./routes/userRouter.js";
 import chatRouter from "./routes/chatRouter.js"; // GroupChat
 import { pool } from './models/db.js'
@@ -50,6 +51,7 @@ app.use(session({
   }
 }))
 
+app.use("/api/lists", listRouter);
 app.use("/api/tests", testRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/auth", authRouter);

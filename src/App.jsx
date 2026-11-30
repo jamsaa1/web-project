@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import GroupHero from "./components/GroupHero";
@@ -10,11 +11,18 @@ import ProfilePage from "./components/profileComponents/ProfilePage";
 import UserSearch from "./components/profileComponents/UserSearch";
 import PublicProfile from "./components/profileComponents/PublicProfile";
 import Register from "./components/profileComponents/Register";
-import Login from "./components/Login";
-import Logout from "./components/Logout";
+import RecommendedMovies from "./components/RecommendedMovies";
+import RecentReviews from "./components/RecentReviews";
 import MovieDetails from "./components/MovieDetails";
-import Footer from "./components/Footer";
+import MovieSearch from "./components/MovieSearch";
+import GroupHero from "./components/GroupHero";
 import AboutUs from "./components/AboutUs";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import Logout from "./components/Logout";
+import Lists from "./components/Lists";
+import Login from "./components/Login";
+import Hero from "./components/Hero";
 import "./App.css";
 
 function App() {
@@ -119,13 +127,22 @@ function App() {
             <div className="home-layout">
               <div className="home-main">
                 <RecommendedMovies />
-                {/* omat listat tähän myöhemmin */}
               </div>
-
+              
               <aside className="home-sidebar">
                 <RecentReviews />
                 {/* aktiiviset ryhmät tähän myöhemmin */}
               </aside>
+
+              <div className="home-main">
+                <h2>Listat</h2>
+                <a 
+                  href="/listat" className="lista"
+                >
+                  Siirry luomaan listoja
+                </a>
+              </div>
+
             </div>
           </>
         )}
@@ -258,6 +275,9 @@ function App() {
         {currentPath === "/profiili/rekisteroidy" && (
           <Register />
         )}
+
+        {currentPath === "/listat" && <Lists/>}
+
 
         {currentPath === "/kirjaudu" &&
           !checkingLogin &&
