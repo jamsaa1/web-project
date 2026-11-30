@@ -3,7 +3,7 @@ import lockIcon from "../assets/icons/lock.svg";
 import unlockIcon from "../assets/icons/unlock.svg";
 import "./GroupCard.css";
 
-function GroupCard({ group, isMember = false }) {
+function GroupCard({ group, isMember = false, onJoin }) {
   const isPrivate = group.group_visibility === "private";
 
   return (
@@ -28,7 +28,17 @@ function GroupCard({ group, isMember = false }) {
         </div>
       </div>
 
-      <button type="button" className="group-card-button" disabled>
+      <button
+        type="button"
+        className="group-card-button"
+        onClick={() => {
+          if (isMember) {
+            window.location.href = `/ryhmat/${group.group_id}`;
+          } else {
+            onJoin(group.group_id);
+          }
+        }}
+      >
         {isMember ? "Avaa" : "Liity"}
       </button>
     </article>

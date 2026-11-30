@@ -4,17 +4,25 @@ import {
   getGroups,
   getUserGroups,
   addGroup,
+  joinPublicGroup,
+  getGroupDetails,
 } from "../controllers/groupController.js";
 
 const router = Router();
 
-// GET /api/groups - julkiset ryhmät
+// Julkiset ryhmät
 router.get("/", getGroups);
 
-// GET /api/groups/my - käyttäjän omat ryhmät
+// Käyttäjän omat ryhmät
 router.get("/my", getUserGroups);
 
-// POST /api/groups - luodaan uusi ryhmä
+// Yksittäisen ryhmän tiedot
+router.get("/:groupId", getGroupDetails);
+
+// Luodaan uusi ryhmä
 router.post("/", addGroup);
+
+// Liitytään ryhmään
+router.post("/:groupId/join", joinPublicGroup);
 
 export default router;

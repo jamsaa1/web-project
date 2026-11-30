@@ -13,6 +13,7 @@ import Logout from "./components/Logout";
 import MovieDetails from "./components/MovieDetails";
 import Footer from "./components/Footer";
 import AboutUs from "./components/AboutUs";
+import GroupDetails from "./components/GroupDetails";
 import "./App.css";
 
 function App() {
@@ -80,6 +81,10 @@ function App() {
 
         {currentPath === "/ryhmat" && !checkingLogin && (
           <GroupsPage user={user} />
+        )}
+
+        {/^\/ryhmat\/\d+$/.test(currentPath) && !checkingLogin && (
+          <GroupDetails />
         )}
 
         {currentPath === "/profiili" && !checkingLogin && (

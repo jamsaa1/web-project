@@ -82,3 +82,12 @@
     background-color: var(--color-background);
     color: var(--color-primary);
   }
+
+  .my-group-card button:not(:disabled) {
+    cursor: pointer;
+  }
+  
+  .my-group-card button:hover:not(:disabled) {
+    background: var(--color-background);
+    color: var(--color-primary);
+  }

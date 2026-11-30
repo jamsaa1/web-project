@@ -2,6 +2,8 @@ import {
   getPublicGroups,
   getMyGroups,
   createGroup,
+  joinGroup,
+  getGroupById,
 } from "../models/groupModel.js";
 
 // GET: haetaan kaikki julkiset ryhmät
@@ -92,6 +94,70 @@ export async function addGroup(req, res) {
 
     return res.status(500).json({
       error: "Ryhmän luominen epäonnistui",
+    });
+  }
+}
+
+// POST: liitytään julkiseen ryhmään
+export async function joinPublicGroup(req, res) {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään liittyäksesi ryhmään",
+      });
+    }
+
+    const groupId = Number(req.params.groupId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    const membership = await joinGroup(groupId, req.session.userId);
+
+    if (!membership) {
+      return res.status(409).json({
+        error: "Ryhmään liittyminen ei ole mahdollista",
+      });
+    }
+
+    return res.status(201).json(membership);
+  } catch (error) {
+    console.error("Join group error:", error);
+
+    return res.status(500).json({
+      error: "Ryhmään liittyminen epäonnistui",
+    });
+  }
+}
+
+// GET: haetaan yksittäisen ryhmän tiedot
+export async function getGroupDetails(req, res) {
+  try {
+    const groupId = Number(req.params.groupId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    const group = await getGroupById(groupId, req.session.userId);
+
+    if (!group) {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    return res.json(group);
+  } catch (error) {
+    console.error("Get group details error:", error);
+
+    return res.status(500).json({
+      error: "Ryhmän tietojen hakeminen epäonnistui",
     });
   }
 }

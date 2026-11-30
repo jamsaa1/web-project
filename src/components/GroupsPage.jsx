@@ -63,6 +63,31 @@ function GroupsPage({ user }) {
     setRefreshKey((previous) => previous + 1);
   }
 
+  // Liitytään julkiseen ryhmään
+  async function handleJoinGroup(groupId) {
+    if (!user) {
+      window.location.href = "/kirjaudu";
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/groups/${groupId}/join`, {
+        method: "POST",
+        credentials: "include",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Ryhmään liittyminen epäonnistui");
+      }
+
+      setRefreshKey((previous) => previous + 1);
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
   // Suodatetaan ryhmät hakusanan perusteella
   const filteredGroups = groups.filter((group) => {
     const query = search.trim().toLowerCase();
@@ -103,6 +128,7 @@ function GroupsPage({ user }) {
                 key={group.group_id}
                 group={group}
                 isMember={myGroupIds.has(group.group_id)}
+                onJoin={handleJoinGroup}
               />
             ))}
           </section>

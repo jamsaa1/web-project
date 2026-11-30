@@ -66,3 +66,12 @@
     }
   }
   
+  .group-card-button:not(:disabled) {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .group-card-button:hover:not(:disabled) {
+    background-color: var(--color-background);
+    color: var(--color-text);
+  }

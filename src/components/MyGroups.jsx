@@ -45,7 +45,12 @@ function MyGroups({ groups, user, onCreateGroup }) {
                   {group.member_role === "admin" ? "Ylläpitäjä" : "Jäsen"}
                 </p>
 
-                <button type="button" disabled>
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.location.href = `/ryhmat/${group.group_id}`;
+                  }}
+                >
                   Avaa
                 </button>
               </article>
