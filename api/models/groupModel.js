@@ -865,3 +865,33 @@ export async function respondToGroupInvitation(invitationId, userId, decision) {
     client.release();
   }
 }
+
+// Haetaan ryhmän elokuvalista
+export async function getGroupWatchlist(groupId, userId) {
+  const membership = await pool.query(
+    `SELECT *
+         FROM groupmembers_db
+         WHERE group_id = $1
+         AND user_id = $2`,
+    [groupId, userId]
+  );
+
+  if (membership.rows.length === 0) {
+    return null;
+  }
+  const result = await pool.query(
+    `SELECT
+          lists_db.list_name,
+          movies_db.movie_name,
+          movies_db.movie_year
+       FROM lists_db
+       JOIN listmovies_db
+         ON lists_db.list_id = listmovies_db.list_id
+       JOIN movies_db
+         ON listmovies_db.movie_id = movies_db.movie_id
+       WHERE lists_db.owner_group_id = $1`,
+    [groupId]
+  );
+
+  return result.rows;
+}
