@@ -14,6 +14,9 @@ import {
   inviteGroupMember,
   getMyGroupInvitations,
   respondToGroupInvitation,
+  getGroupWatchlist,
+  addMovieToGroupWatchlist,
+  removeMovieFromGroupWatchlist,
 } from "../models/groupModel.js";
 
 // GET: haetaan kaikki julkiset ryhmät
@@ -744,6 +747,202 @@ export async function respondToInvitation(req, res) {
 
     return res.status(500).json({
       error: "Kutsuun vastaaminen epäonnistui",
+    });
+  }
+}
+
+// Haetaan ryhmän elokuvalista
+export async function getWatchlist(req, res) {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään nähdäksesi elokuvalistan",
+      });
+    }
+
+    const groupId = Number(req.params.groupId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    const watchlist = await getGroupWatchlist(groupId, req.session.userId);
+
+    if (watchlist === null) {
+      return res.status(403).json({
+        error: "Et kuulu tähän ryhmään",
+      });
+    }
+
+    return res.status(200).json(watchlist);
+  } catch (error) {
+    console.error("Get group watchlist error:", error);
+
+    return res.status(500).json({
+      error: "Elokuvalistan hakeminen epäonnistui",
+    });
+  }
+}
+
+// Lisätään elokuva ryhmän elokuvalistalle
+export async function addWatchlistMovie(req, res) {
+  try {
+    // 1. Tarkistetaan kirjautuminen
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään lisätäksesi elokuvan",
+      });
+    }
+
+    // 2. Haetaan ryhmän tunniste
+    const groupId = Number(req.params.groupId);
+
+    // 3. Haetaan elokuvan tiedot
+    const { tmdbId, movieName, movieYear } = req.body || {};
+
+    // 4. Tarkistetaan ryhmän tunniste
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    // 5. Tarkistetaan elokuvan tiedot
+    if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen elokuvatunniste",
+      });
+    }
+
+    // Tarkistetaan elokuvan nimi
+    if (typeof movieName !== "string" || !movieName.trim()) {
+      return res.status(400).json({
+        error: "Virheellinen elokuvan nimi",
+      });
+    }
+
+    // Tarkistetaan elokuvan julkaisuvuosi
+    if (!Number.isInteger(movieYear) || movieYear < 1888) {
+      return res.status(400).json({
+        error: "Virheellinen julkaisuvuosi",
+      });
+    }
+
+    // 6. Lisätään elokuva ryhmän elokuvalistalle
+    const result = await addMovieToGroupWatchlist(
+      groupId,
+      req.session.userId,
+      tmdbId,
+      movieName.trim(),
+      movieYear
+    );
+
+    // 7. Tarkistetaan funktion palauttama tulos
+    if (result === "not_found") {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    // Tarkistetaan ryhmän jäsenyys
+    if (result === "forbidden") {
+      return res.status(403).json({
+        error: "Et kuulu tähän ryhmään",
+      });
+    }
+
+    // Tarkistetaan, onko elokuva jo listalla
+    if (result === "already_exists") {
+      return res.status(409).json({
+        error: "Elokuva on jo listalla",
+      });
+    }
+
+    // 8. Palautetaan vastaus
+    if (result === "success") {
+      return res.status(201).json({
+        message: "Elokuva on lisätty elokuvalistalle",
+      });
+    }
+
+    return res.status(500).json({
+      error: "Tuntematon virhe",
+    });
+  } catch (error) {
+    console.error("Add watchlist movie error:", error);
+
+    return res.status(500).json({
+      error: "Elokuvan lisääminen epäonnistui",
+    });
+  }
+}
+// Poistetaan elokuva ryhmän elokuvalistalta
+export async function removeWatchlistMovie(req, res) {
+  try {
+    // Tarkistetaan kirjautuminen
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään poistaaksesi elokuvan",
+      });
+    }
+
+    // Haetaan ryhmän ja elokuvan tunnisteet
+    const groupId = Number(req.params.groupId);
+    const tmdbId = Number(req.params.tmdbId);
+
+    // Tarkistetaan ryhmän tunniste
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    // Tarkistetaan elokuvan tunniste
+    if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen elokuvatunniste",
+      });
+    }
+
+    // Poistetaan elokuva ryhmän elokuvalistalta
+    const result = await removeMovieFromGroupWatchlist(
+      groupId,
+      req.session.userId,
+      tmdbId
+    );
+
+    // Tarkistetaan ryhmän jäsenyys
+    if (result === "forbidden") {
+      return res.status(403).json({
+        error: "Et kuulu tähän ryhmään",
+      });
+    }
+
+    // Tarkistetaan, löytyikö elokuva elokuvalistalta
+    if (result === "not_found") {
+      return res.status(404).json({
+        error: "Elokuvaa ei löytynyt elokuvalistalta",
+      });
+    }
+
+    // Elokuva poistettiin onnistuneesti
+    if (result === "success") {
+      return res.status(200).json({
+        message: "Elokuva on poistettu elokuvalistalta",
+      });
+    }
+
+    // Tuntematon virhe
+    return res.status(500).json({
+      error: "Tuntematon virhe",
+    });
+  } catch (error) {
+    console.error("Remove watchlist movie error:", error);
+
+    return res.status(500).json({
+      error: "Elokuvan poistaminen epäonnistui",
     });
   }
 }

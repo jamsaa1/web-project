@@ -16,6 +16,9 @@ import {
   sendGroupInvitation,
   getUserInvitations,
   respondToInvitation,
+  getWatchlist,
+  addWatchlistMovie,
+  removeWatchlistMovie,
 } from "../controllers/groupController.js";
 
 const router = Router();
@@ -31,6 +34,15 @@ router.get("/invitations", getUserInvitations);
 
 // Ryhmän jäsenet
 router.get("/:groupId/members", getMembers);
+
+// Haetaan ryhmän elokuvalista
+router.get("/:groupId/watchlist", getWatchlist);
+
+// Lisätään elokuva ryhmän elokuvalistalle
+router.post("/:groupId/watchlist", addWatchlistMovie);
+
+// Poistetaan elokuva ryhmän elokuvalistalta
+router.delete("/:groupId/watchlist/:tmdbId", removeWatchlistMovie);
 
 // Yksittäisen ryhmän tiedot
 router.get("/:groupId", getGroupDetails);

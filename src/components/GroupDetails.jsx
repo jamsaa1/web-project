@@ -8,6 +8,7 @@ import "./GroupDetails.css";
 import GroupMembers from "./GroupMembers";
 import CreateGroupModal from "./CreateGroupModal";
 import InviteMembersModal from "./InviteMembersModal";
+import GroupWatchlist from "./GroupWatchlist";
 
 function GroupDetails({ user }) {
   const groupId = window.location.pathname.split("/")[2];
@@ -247,10 +248,7 @@ function GroupDetails({ user }) {
           </nav>
 
           <div className="group-details-content">
-            <section className="group-details-panel">
-              <h2>Ryhmän elokuvat</h2>
-              <p>Toiminto tulossa myöhemmin.</p>
-            </section>
+            <GroupWatchlist groupId={groupId} />
 
             <GroupMembers
               groupId={groupId}
