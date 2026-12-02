@@ -1,0 +1,50 @@
+.group-watchlist {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .group-watchlist-movie {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 16px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+  }
+  
+  .group-watchlist-movie h3 {
+    grid-column: 1;
+    margin: 0;
+  }
+  
+  .group-watchlist-movie p {
+    grid-column: 1;
+    margin: 0;
+    color: #b5ada1;
+  }
+  
+  .group-watchlist-movie .group-watchlist-remove-button {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    background-color: #a63d40;
+    color: #fff0d6;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin: 0;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .group-watchlist-movie .group-watchlist-remove-button:hover:not(:disabled) {
+    background-color: #873033;
+  }
+  
+  .group-watchlist-movie .group-watchlist-remove-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
