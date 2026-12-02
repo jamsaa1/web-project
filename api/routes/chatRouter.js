@@ -1,14 +1,10 @@
 import express from "express";
 import {
   getMessages,
-  sendMessage,
-  getMyGroups
+  sendMessage
 } from "../controllers/chatController.js";
 
 const router = express.Router();
-
-// Haetaan kirjautuneen käyttäjän ryhmät
-router.get("/mine", getMyGroups);
 
 // Haetaan ryhmän viestit
 router.get("/:groupId/messages", getMessages);

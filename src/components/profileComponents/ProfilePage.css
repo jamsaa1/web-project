@@ -180,3 +180,73 @@
     font-size: 21px;
   }
 }
+
+/* Profiilisivun omat ryhmät */
+
+.profile-groups-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.profile-group-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  background-color: #23666d;
+  color: #fff8e8;
+  border: 1px solid #23666d;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background-color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.profile-group-card:hover {
+  background-color: #194f54;
+  color: #fff8e8;
+  transform: translateY(-2px);
+}
+
+.profile-group-card:focus-visible {
+  outline: 3px solid #ac7435;
+  outline-offset: 3px;
+}
+
+.profile-group-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.profile-group-info {
+  font-size: 14px;
+  color: #e2e8df;
+}
+
+.profile-group-link {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid #fff8e8;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Ryhmäkorttien mobiilinäkymä */
+
+@media (max-width: 700px) {
+  .profile-group-card {
+    padding: 14px;
+  }
+
+  .profile-group-name {
+    font-size: 16px;
+  }
+}

@@ -8,6 +8,64 @@ export default function ProfilePage({ user }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  // Käyttäjän omat ryhmät
+  const [groups, setGroups] = useState([])
+  const [groupsLoading, setGroupsLoading] = useState(true)
+  const [groupsError, setGroupsError] = useState('')
+
+  // Haetaan käyttäjän omat ryhmät
+  useEffect(() => {
+    if (!user) return
+
+    let cancelled = false
+
+    async function fetchMyGroups() {
+      setGroupsLoading(true)
+      setGroupsError('')
+
+      try {
+        const response = await fetch('/api/groups/my', {
+          credentials: 'include'
+        })
+
+        if (!response.ok) {
+          throw new Error('Ryhmien hakeminen epäonnistui.')
+        }
+
+        const data = await response.json()
+
+        const myGroups = Array.isArray(data)
+          ? data
+          : data.groups
+
+        if (!Array.isArray(myGroups)) {
+          throw new Error('Ryhmien tietoja ei voitu lukea.')
+        }
+
+        if (!cancelled) {
+          setGroups(myGroups)
+        }
+      } catch (err) {
+        console.error(err)
+
+        if (!cancelled) {
+          setGroupsError(err.message)
+        }
+      } finally {
+        if (!cancelled) {
+          setGroupsLoading(false)
+        }
+      }
+    }
+
+    fetchMyGroups()
+
+    return () => {
+      cancelled = true
+    }
+  }, [user])
+
+  // Haetaan käyttäjän omat arvostelut
   useEffect(() => {
     if (!user) return
 
@@ -49,19 +107,71 @@ export default function ProfilePage({ user }) {
           </div>
 
           <div className="profiilisisalto">
+
+            {/* Omat listat */}
             <section className="profiiliosio">
               <h3>Omat listat (0)</h3>
               <p>Sinulla ei ole vielä elokuvalistoja.</p>
             </section>
 
+            {/* Omat ryhmät */}
             <section className="profiiliosio">
-              <h3>Omat ryhmät (0)</h3>
-              <p>Et kuulu vielä yhteenkään ryhmään.</p>
-            </section>
-          </div>
+              <h3>
+                Omat ryhmät
+                {!groupsLoading && !groupsError &&
+                  ` (${groups.length})`}
+              </h3>
 
-          <div className="toimintoNapit">
-            <Logout />
+              {groupsLoading && (
+                <p>Ladataan ryhmiä...</p>
+              )}
+
+              {groupsError && (
+                <p role="alert">{groupsError}</p>
+              )}
+
+              {!groupsLoading &&
+                !groupsError &&
+                groups.length === 0 && (
+                  <p>Et kuulu vielä yhteenkään ryhmään.</p>
+                )}
+
+              {!groupsLoading && !groupsError && (
+                <div className="profile-groups-list">
+                  {groups.map((group) => (
+                    <a
+                      className="profile-group-card"
+                      key={group.group_id}
+                      href={`/ryhmat/${group.group_id}`}
+                    >
+                      <div className="profile-group-name">
+                        <strong>{group.group_name}</strong>
+
+                        <span>
+                          {group.group_visibility === 'private'
+                            ? '🔒'
+                            : '🔓'}
+                        </span>
+                      </div>
+
+                      <span className="profile-group-info">
+                        {group.member_count} jäsentä
+                      </span>
+
+                      <span className="profile-group-info">
+                        {group.member_role === 'admin'
+                          ? 'Ylläpitäjä'
+                          : 'Jäsen'}
+                      </span>
+
+                      <span className="profile-group-link">
+                        Avaa ryhmä →
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
         </>
       ) : (
@@ -76,6 +186,7 @@ export default function ProfilePage({ user }) {
         </div>
       )}
 
+      {/* Omat arvostelut */}
       {user && (
         <section className="my-reviews">
           <h2>Omat arvostelut</h2>
@@ -90,7 +201,10 @@ export default function ProfilePage({ user }) {
 
           <div className="my-reviews-list">
             {reviews.map((review) => (
-              <article className="recent-review" key={review.rating_id}>
+              <article
+                className="recent-review"
+                key={review.rating_id}
+              >
                 <div className="recent-review-header">
                   <div>
                     <h3>
@@ -131,7 +245,10 @@ export default function ProfilePage({ user }) {
                             >
                               ★
                             </span>
-                            <span className="review-star-empty">★</span>
+
+                            <span className="review-star-empty">
+                              ★
+                            </span>
                           </span>
                         )
                       })}
@@ -158,6 +275,13 @@ export default function ProfilePage({ user }) {
             ))}
           </div>
         </section>
+      )}
+
+      {/* Uloskirjautuminen */}
+      {user && (
+        <div className="toimintoNapit">
+          <Logout />
+        </div>
       )}
     </div>
   )

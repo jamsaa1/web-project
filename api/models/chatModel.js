@@ -1,4 +1,3 @@
-
 import { pool } from "./db.js";
 
 // Hakee tietyn ryhmän kaikki viestit
@@ -40,8 +39,7 @@ export async function createGroupMessage(groupId, userId, messageText) {
   return result.rows[0];
 }
 
-
- // Tarkistaa kuuluuko käyttäjä ryhmään
+// Tarkistaa kuuluuko käyttäjä ryhmään
 export async function isGroupMember(groupId, userId) {
   const result = await pool.query(
     `SELECT 1
@@ -52,21 +50,4 @@ export async function isGroupMember(groupId, userId) {
   );
 
   return result.rows.length > 0;
-}
-
-// Hakee kaikki ryhmät joihin käyttäjä kuuluu
-export async function getUserGroups(userId) {
-  const result = await pool.query(
-    `SELECT
-       g.group_id,
-       g.group_name,
-       g.group_description
-     FROM groups_db g
-     JOIN groupmembers_db gm ON g.group_id = gm.group_id
-     WHERE gm.user_id = $1
-     ORDER BY g.group_name ASC`,
-    [userId]
-  );
-
-  return result.rows;
 }

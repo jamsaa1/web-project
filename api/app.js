@@ -9,10 +9,11 @@ import movieRouter from "./routes/movieRouter.js";
 import reviewRouter from "./routes/reviewRouter.js";
 import authRouter from "./routes/authRouter.js";
 import userRouter from "./routes/userRouter.js";
-import chatRouter from "./routes/chatRouter.js"; // GroupChat
-import { pool } from './models/db.js'
-import session from 'express-session'
-import connectPgSimple from 'connect-pg-simple'
+import chatRouter from "./routes/chatRouter.js";
+import groupRouter from "./routes/groupRouter.js";
+import { pool } from "./models/db.js";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 
 const app = express();
 
@@ -26,36 +27,39 @@ app.use(express.urlencoded({ extended: false }));
 const PgSession = connectPgSimple(session);
 
 if (!process.env.SESSION_SECRET) {
-  throw new Error('SESSION_SECRET puuttuu')
+  throw new Error("SESSION_SECRET puuttuu");
 }
 
-if (process.env.NODE_ENV === 'production') {
-  app.set('trust proxy', 1)
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
 }
 
-app.use(session({
-  store: new PgSession({
-    pool: pool,
-    createTableIfMissing: true
-  }),
-  name: 'moviety.sid',
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 1000 * 60 * 60 * 24
-  }
-}))
+app.use(
+  session({
+    store: new PgSession({
+      pool: pool,
+      createTableIfMissing: true,
+    }),
+    name: "moviety.sid",
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 1000 * 60 * 60 * 24,
+    },
+  })
+);
 
 app.use("/api/tests", testRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRouter);
 
-// Ryhmächatti
+// Ryhmien ja ryhmächatin reitit
+app.use("/api/groups", groupRouter);
 app.use("/api/groups", chatRouter);
 
 // Register TMDB movie routes.

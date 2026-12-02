@@ -1,0 +1,126 @@
+
+/* Käyttäjän ryhmäkutsut */
+
+.group-invitations-section > h2 {
+    color: var(--color-text);
+    margin: 0 0 20px;
+  }
+  
+  .group-invitations {
+    background-color: var(--color-primary);
+    color: var(--color-background);
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 20px;
+    font-family: var(--font-body);
+  }
+  
+  .group-invitations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .group-invitation-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    padding: 12px;
+  }
+  
+  .group-invitation-card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  
+  .group-invitation-card p {
+    margin: 5px 0;
+    font-size: 13px;
+  }
+  
+  .group-invitation-visibility {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  
+  .group-invitation-visibility img {
+    width: 15px;
+    height: 15px;
+    filter: brightness(0) invert(1);
+  }
+  
+  .group-invitation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  
+  .group-invitation-accept,
+  .group-invitation-decline {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  
+  .group-invitation-accept {
+    background-color: var(--color-accent);
+    color: var(--color-background);
+    border: 1px solid var(--color-accent);
+  }
+  
+  .group-invitation-accept:hover:not(:disabled) {
+    background-color: var(--color-background);
+    color: var(--color-accent);
+  }
+  
+  .group-invitation-decline {
+    background-color: transparent;
+    color: #FFB4B4;
+    border: 1px solid #FFB4B4;
+  }
+  
+  .group-invitation-decline:hover:not(:disabled) {
+    background-color: #FFB4B4;
+    color: var(--color-text);
+  }
+  
+  .group-invitation-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .group-invitations-empty {
+    font-size: 13px;
+    opacity: 0.8;
+    margin: 8px 0;
+  }
+  
+  .group-invitations-error {
+    color: #FFB4B4;
+    font-size: 13px;
+  }
+  
+  .group-invitations-success {
+    color: #B5F5C5;
+    font-size: 13px;
+  }
+  
+
+  /* Ryhmäkutsujen ulompi osio */
+
+.group-invitations-section {
+    background: transparent;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
