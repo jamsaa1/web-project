@@ -20,12 +20,45 @@ function MovieSearch({ initialQuery = "" }) {
   const [error, setError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
 
+  const [nowPlayingIds, setNowPlayingIds] = useState([]);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
 
   // Allows a new search even with the same title.
   const [searchVersion, setSearchVersion] = useState(0);
+
+  // Haetaan Suomen teatterielokuvien ID:t.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchNowPlaying() {
+      try {
+        const response = await fetch("/api/movies/now-playing", {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Teatteritietojen haku epäonnistui");
+        }
+
+        const data = await response.json();
+
+        if (!controller.signal.aborted) {
+          setNowPlayingIds(data);
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          console.error(err);
+        }
+      }
+    }
+
+    fetchNowPlaying();
+
+    return () => controller.abort();
+  }, []);
 
   // Handle a title passed from Navbar.
   useEffect(() => {
@@ -225,7 +258,7 @@ function MovieSearch({ initialQuery = "" }) {
             key={movie.id}
             className="movie-card"
           >
-            <div className="movie-poster">
+            <div className="movie-poster" style={{ position: "relative" }}>
               {movie.poster_path && (
                 <img
                   src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`}
@@ -245,6 +278,27 @@ function MovieSearch({ initialQuery = "" }) {
               >
                 <span>Kuva ei saatavilla</span>
               </div>
+
+              {/* Teatterimerkintä */}
+              {nowPlayingIds.includes(movie.id) && (
+                <span
+                  style={{
+                    position: "absolute",
+                    top: "8px",
+                    left: "8px",
+                    zIndex: 1,
+                    backgroundColor: "rgba(35, 102, 109, 0.4)",
+                    border: "1px solid rgba(173, 216, 230, 0.8)",
+                    color: "#fff1d6",
+                    padding: "5px 8px",
+                    borderRadius: "5px",
+                    fontSize: "12px",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Teattereissa nyt
+                </span>
+              )}
             </div>
 
             <h3 className="movie-title">{movie.title}</h3>

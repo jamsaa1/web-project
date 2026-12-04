@@ -61,13 +61,14 @@
   position: relative;
 }
 
-/* Teatterimerkinnän nappi */
+/* Teatterimerkinnän ulkoasu */
 .now-playing-badge {
   position: absolute;
   top: 8px;
   left: 8px;
   z-index: 1;
-  background-color: #23666d;
+  background-color: rgba(35, 102, 109, 0.4);
+  border: 1px solid rgba(173, 216, 230, 0.8);
   color: #fff1d6;
   padding: 5px 8px;
   border-radius: 5px;

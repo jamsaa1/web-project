@@ -49,52 +49,19 @@ export default function MovieAvailability({ movieId }) {
   return (
     <section style={{ margin: "20px 0" }}>
       {/* Teatterisaatavuus */}
-      {availability.now_playing ? (
-        <span
-          style={{
-            display: "inline-block",
-            backgroundColor: "#23666d",
-            color: "#fff1d6",
-            padding: "8px 14px",
-            borderRadius: "6px",
-          }}
-        >
-          🎬 Elokuvateattereissa nyt (Suomi)
-        </span>
-      ) : (
-        <p>Ei tällä hetkellä elokuvateatterissa Suomessa.</p>
-      )}
-
-      <h3>Striimauspalvelut</h3>
-
-      {/* Striimauspalveluiden logot */}
-      {availability.streaming?.length > 0 ? (
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "12px",
-          }}
-        >
-          {availability.streaming.map((provider) => (
-            <img
-              key={provider.provider_id}
-              src={`https://image.tmdb.org/t/p/w92${provider.logo_path}`}
-              alt={provider.provider_name}
-              title={provider.provider_name}
-              style={{
-                width: "45px",
-                height: "45px",
-                borderRadius: "8px",
-              }}
-            />
-          ))}
-        </div>
-      ) : (
-        <p>
-          Elokuva ei ole tällähetkellä saatavilla Suomessa.
-        </p>
-      )}
+      <span
+        style={{
+          display: "inline-block",
+          backgroundColor: "#23666d",
+          color: "#fff1d6",
+          padding: "8px 14px",
+          borderRadius: "6px",
+        }}
+      >
+        {availability.now_playing
+          ? "Suomen elokuvateatterissa nyt"
+          : "Tällä hetkellä ei ole saatavilla elokuvateatterissa"}
+      </span>
     </section>
   );
 }

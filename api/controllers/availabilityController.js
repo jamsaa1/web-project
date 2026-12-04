@@ -12,7 +12,7 @@ export async function getMovieAvailability(req, res) {
       });
     }
 
-    // Haetaan TMDB-tunniste 
+    // Haetaan TMDB-tunniste
     const token = process.env.TMDB_READ_ACCESS_TOKEN;
 
     // Tarkistetaan, että tunniste on määritetty
@@ -65,26 +65,6 @@ export async function getMovieAvailability(req, res) {
       // Hakua jatketaan, kunnes elokuva löytyy
     } while (!nowPlaying && page <= totalPages);
 
-    // Haetaan elokuvan katselupalvelut.
-    const providersResponse = await fetch(
-      `https://api.themoviedb.org/3/movie/${movieId}/watch/providers`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          accept: "application/json",
-        },
-      }
-    );
-
-    if (!providersResponse.ok) {
-      throw new Error("TMDB providers request failed");
-    }
-
-    const providersData = await providersResponse.json();
-
-    // Otetaan vain Suomen palvelut
-    const providers = providersData.results?.FI ?? {};
-
     // Palautetaan elokuvan saatavuustiedot frontendille
     return res.json({
       movie_id: movieId,
@@ -92,10 +72,6 @@ export async function getMovieAvailability(req, res) {
       now_playing: nowPlaying,
       screening_times_available: false,
       source: "TMDB",
-      streaming: providers.flatrate ?? [],
-      rent: providers.rent ?? [],
-      buy: providers.buy ?? [],
-      watch_link: providers.link ?? null,
     });
   } catch (error) {
     // Tulostetaan mahdollinen virhe backendiin
@@ -108,7 +84,7 @@ export async function getMovieAvailability(req, res) {
   }
 }
 
-// Haetaan Suomessa elokuvateatterin olevien elokuvien ID:t.
+// Haetaan Suomessa elokuvateatterin olevien elokuvien ID:t
 export async function getNowPlayingMovies(req, res) {
   try {
     const token = process.env.TMDB_READ_ACCESS_TOKEN;
