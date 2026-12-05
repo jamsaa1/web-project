@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import ReviewSection from "./ReviewSection";
+import MovieAvailability from "./MovieAvailability";
 
 export default function MovieDetails({ user }) {
 
@@ -257,6 +258,9 @@ export default function MovieDetails({ user }) {
             </p>
           </div>
         </div>
+        
+        {/*Elokuvan saatavuus */}
+        <MovieAvailability key={movie.id} movieId={movie.id} />
 
         {/* arvostelut */}
         <ReviewSection movie={movie} user={user} />
