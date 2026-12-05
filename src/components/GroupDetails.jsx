@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-
 import peopleIcon from "../assets/icons/people.svg";
 import lockIcon from "../assets/icons/lock.svg";
 import unlockIcon from "../assets/icons/unlock.svg";
@@ -9,6 +8,7 @@ import GroupMembers from "./GroupMembers";
 import CreateGroupModal from "./CreateGroupModal";
 import InviteMembersModal from "./InviteMembersModal";
 import GroupWatchlist from "./GroupWatchlist";
+import GroupChat from "./GroupChat";
 
 function GroupDetails({ user }) {
   const groupId = window.location.pathname.split("/")[2];
@@ -20,6 +20,9 @@ function GroupDetails({ user }) {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // Valittu välilehti
+  const [activeTab, setActiveTab] = useState("overview");
 
   // Haetaan ryhmän tiedot
   useEffect(() => {
@@ -177,7 +180,9 @@ function GroupDetails({ user }) {
             )}
           </div>
 
-          <p className="group-details-description">{group.group_description}</p>
+          <p className="group-details-description">
+            {group.group_description}
+          </p>
 
           {group.is_member && (
             <div className="group-details-actions">
@@ -230,33 +235,55 @@ function GroupDetails({ user }) {
       {group.is_member && (
         <>
           <nav className="group-details-navigation">
-            <button type="button" className="active">
+            <button
+              type="button"
+              className={activeTab === "overview" ? "active" : ""}
+              onClick={() => setActiveTab("overview")}
+            >
               Yleiskatsaus
             </button>
+
             <button type="button" disabled>
               Elokuvat
             </button>
-            <button type="button" disabled>
+
+            <button
+              type="button"
+              className={activeTab === "chat" ? "active" : ""}
+              onClick={() => setActiveTab("chat")}
+            >
               Keskustelut
             </button>
+
             <button type="button" disabled>
               Tapahtumat
             </button>
+
             <button type="button" disabled>
               Jäsenet
             </button>
           </nav>
 
-          <div className="group-details-content">
-            <GroupWatchlist groupId={groupId} />
+          {activeTab === "overview" && (
+            <div className="group-details-content">
+              <GroupWatchlist groupId={groupId} />
 
-            <GroupMembers
-              groupId={groupId}
-              isAdmin={isAdmin}
-              currentUserId={user?.id}
-              onMemberRemoved={handleMemberRemoved}
+              <GroupMembers
+                groupId={groupId}
+                isAdmin={isAdmin}
+                currentUserId={user?.id}
+                onMemberRemoved={handleMemberRemoved}
+              />
+            </div>
+          )}
+
+          {activeTab === "chat" && user && (
+            <GroupChat
+              key={groupId}
+              groupId={Number(groupId)}
+              currentUserId={user.id}
             />
-          </div>
+          )}
         </>
       )}
 

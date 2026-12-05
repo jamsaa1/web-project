@@ -43,6 +43,7 @@ const footerSections = [
       { label: "Tietoa meistä", href: "/about-us" },
       { label: "Yhteystiedot" },
       { label: "Ohjeet ja UKK" },
+
     ],
   },
   {
