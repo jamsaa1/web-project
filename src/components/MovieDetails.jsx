@@ -1,7 +1,8 @@
-
 import React, { useEffect, useState } from "react";
+import ReviewSection from "./ReviewSection";
+import MovieAvailability from "./MovieAvailability";
 
-export default function MovieDetails() {
+export default function MovieDetails({ user }) {
 
   const id = window.location.pathname.split("/")[2];
 
@@ -115,7 +116,7 @@ export default function MovieDetails() {
         backgroundColor: "#23666d",
         minHeight: "100vh",
         color: "#fff1d6",
-        fontFamily: "sans-serif",
+        fontFamily: "var(--font-body)",
       }}
     >
       {/* Kansikuva ja elokuvan perustiedot */}
@@ -257,6 +258,12 @@ export default function MovieDetails() {
             </p>
           </div>
         </div>
+        
+        {/*Elokuvan saatavuus */}
+        <MovieAvailability key={movie.id} movieId={movie.id} />
+
+        {/* arvostelut */}
+        <ReviewSection movie={movie} user={user} />
 
         {/* Takaisin-painike */}
         <div>

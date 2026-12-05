@@ -7,6 +7,10 @@ import {
   getMovieDetails,
 } from "../controllers/movieController.js";
 
+import {
+  getMovieAvailability,
+  getNowPlayingMovies,
+} from "../controllers/availabilityController.js";
 const router = Router();
 
 // GET /api/movies/popular
@@ -22,8 +26,15 @@ router.get("/search", searchMovies);
 // Later supports advanced filters.
 router.get("/discover", discoverMovies);
 
+//Haetaan Suomen teatterielokuvien ID
+router.get("/now-playing", getNowPlayingMovies);
+
+// Tarkistaa elokuvan saatavuuden TMDB:stä.
+router.get("/:id/availability", getMovieAvailability);
+
 // GET /api/movies/12345
 // Returns details of a specific movie.
 router.get("/:id", getMovieDetails);
 
 export default router;
+

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import GroupsPage from "./components/GroupsPage";
@@ -7,6 +6,8 @@ import MovieSearch from "./components/MovieSearch";
 import RecommendedMovies from "./components/RecommendedMovies";
 import RecentReviews from "./components/RecentReviews";
 import ProfilePage from "./components/profileComponents/ProfilePage";
+import UserSearch from "./components/profileComponents/UserSearch";
+import PublicProfile from "./components/profileComponents/PublicProfile";
 import Register from "./components/profileComponents/Register";
 import Login from "./components/Login";
 import Logout from "./components/Logout";
@@ -22,6 +23,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [checkingLogin, setCheckingLogin] = useState(true);
 
+  // Tarkistetaan kirjautuminen
   useEffect(() => {
     async function checkLogin() {
       try {
@@ -36,7 +38,10 @@ function App() {
           setUser(null);
         }
       } catch (error) {
-        console.error("Kirjautumistilan tarkistus epäonnistui:", error);
+        console.error(
+          "Kirjautumistilan tarkistus epäonnistui:",
+          error
+        );
         setUser(null);
       } finally {
         setCheckingLogin(false);
@@ -72,26 +77,44 @@ function App() {
         {currentPath === "/elokuvat" && (
           <MovieSearch
             initialQuery={
-              new URLSearchParams(window.location.search).get("query") || ""
+              new URLSearchParams(
+                window.location.search
+              ).get("query") || ""
             }
           />
         )}
 
-        {/^\/elokuvat\/\d+$/.test(currentPath) && <MovieDetails />}
+        {/^\/elokuvat\/\d+$/.test(currentPath) && (
+          <MovieDetails user={user} />
+        )}
 
+        {/* Ryhmien pääsivu */}
         {currentPath === "/ryhmat" && !checkingLogin && (
           <GroupsPage user={user} />
         )}
 
-        {/^\/ryhmat\/\d+$/.test(currentPath) && !checkingLogin && (
-          <GroupDetails user={user} />
+        {/* Yksittäisen ryhmän oma sivu */}
+        {/^\/ryhmat\/\d+$/.test(currentPath) &&
+          !checkingLogin && (
+            <GroupDetails user={user} />
+          )}
+
+        {currentPath === "/profiili" &&
+          !checkingLogin && (
+            <ProfilePage user={user} />
+          )}
+
+        {currentPath === "/kayttajat" && (
+          <UserSearch />
         )}
 
-        {currentPath === "/profiili" && !checkingLogin && (
-          <ProfilePage user={user} />
+        {/^\/kayttajat\/\d+$/.test(currentPath) && (
+          <PublicProfile />
         )}
 
-        {currentPath === "/profiili/rekisteroidy" && <Register />}
+        {currentPath === "/profiili/rekisteroidy" && (
+          <Register />
+        )}
 
         {currentPath === "/kirjaudu" &&
           !checkingLogin &&
@@ -104,7 +127,10 @@ function App() {
           ) : (
             <Login />
           ))}
-        {currentPath === "/about-us" && <AboutUs />}
+
+        {currentPath === "/about-us" && (
+          <AboutUs />
+        )}
       </main>
 
       <Footer />

@@ -5,6 +5,7 @@ function RecommendedMovies() {
   const [movies, setMovies] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [nowPlayingIds, setNowPlayingIds] = useState([])
 
   useEffect(() => {
     async function fetchMovies() {
@@ -27,6 +28,26 @@ function RecommendedMovies() {
     fetchMovies()
   }, [])
 
+  // Haetaan Suomen teatterielokuvat.
+  useEffect(() => {
+    async function fetchNowPlaying() {
+      try {
+        const response = await fetch('/api/movies/now-playing')
+
+        if (!response.ok) {
+          throw new Error('Teatteritietojen haku epäonnistui')
+        }
+
+        const data = await response.json()
+        setNowPlayingIds(data)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    fetchNowPlaying()
+  }, [])
+
   if (loading) {
     return <p>Ladataan suositeltuja elokuvia...</p>
   }
@@ -47,6 +68,13 @@ function RecommendedMovies() {
             key={movie.id}
             aria-label={`Katso elokuvan ${movie.title} tiedot`}
           >
+            {/* Teatterimerkintä */}
+          {nowPlayingIds.includes(movie.id) && (
+          <span className="now-playing-badge">
+            Teattereissa nyt
+          </span>
+          )}
+
             {movie.poster_path && (
               <img
                 src={`https://image.tmdb.org/t/p/w342${movie.poster_path}`}

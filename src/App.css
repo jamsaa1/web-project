@@ -512,3 +512,100 @@ body {
 .moviety-footer {
   margin-top: auto;
 }
+
+.navbar {
+  min-height: 73px;
+  height: auto;
+  padding: 12px 24px;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.navbar-logo {
+  flex-shrink: 0;
+  font-size: 38px;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+}
+
+.navbar-links .nav-link {
+  font-size: 17px;
+  letter-spacing: 1px;
+  gap: 7px;
+}
+
+.navbar-links .nav-link img {
+  width: 17px;
+  height: 17px;
+}
+
+.navbar-search {
+  flex: 1 1 180px;
+  width: auto;
+  max-width: 320px;
+  min-width: 150px;
+  height: 36px;
+}
+
+.navbar-actions {
+  flex-shrink: 0;
+  gap: 18px;
+}
+
+.navbar-actions .nav-link {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+/*Pienemmillä näytöillä elementit rivittyvät*/
+
+@media (max-width: 1200px) {
+  .navbar {
+    justify-content: center;
+    gap: 16px 24px;
+  }
+
+  .navbar-links {
+    gap: 18px;
+  }
+
+  .navbar-search {
+    max-width: 400px;
+  }
+}
+
+@media (max-width: 650px) {
+  .navbar {
+    padding: 15px;
+  }
+
+  .navbar-logo {
+    font-size: 34px;
+  }
+
+  .navbar-links {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .navbar-links .nav-link {
+    font-size: 15px;
+  }
+
+  .navbar-search {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
+
+.navbar-links a[href="/kayttajat"] img {
+  filter: brightness(0) saturate(100%)
+    invert(48%) sepia(24%) saturate(1200%)
+    hue-rotate(350deg) brightness(95%);
+}
