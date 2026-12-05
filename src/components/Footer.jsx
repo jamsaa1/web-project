@@ -40,9 +40,9 @@ const footerSections = [
   {
     title: "Tuki",
     links: [
-      { label: "About Us", href: "/about-us" },
-      { label: "Contact" },
-      { label: "Help & FAQ" },
+      { label: "Tietoa meistä", href: "/about-us" },
+      { label: "Yhteystiedot" },
+      { label: "Ohjeet ja UKK" },
     ],
   },
   {
@@ -62,7 +62,10 @@ function Footer() {
   return (
     <footer className="moviety-footer">
       <div className="moviety-footer-container">
-        <nav className="moviety-footer-links" aria-label="Alatunnisteen navigaatio">
+        <nav
+          className="moviety-footer-links"
+          aria-label="Alatunnisteen navigaatio"
+        >
           {footerSections.map((section) => (
             <div className="moviety-footer-column" key={section.title}>
               <h3>{section.title}</h3>
@@ -99,7 +102,8 @@ function Footer() {
               </p>
 
               <p>
-                © {new Date().getFullYear()} Moviety App. Kaikki oikeudet pidätetään.
+                © {new Date().getFullYear()} Moviety App. Kaikki oikeudet
+                pidätetään.
               </p>
             </div>
           </div>
