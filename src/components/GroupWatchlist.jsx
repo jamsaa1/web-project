@@ -114,6 +114,61 @@ function GroupWatchlist({ groupId }) {
     }
   }
 
+  // Lisätään elokuva ryhmän elokuvalistalle
+  async function handleAddMovie(movie) {
+    try {
+      setAddingMovieId(movie.id);
+      setSearchError(null);
+
+      const movieYear = movie.release_date
+        ? Number(movie.release_date.slice(0, 4))
+        : null;
+
+      const response = await fetch(`/api/groups/${groupId}/watchlist`, {
+        method: "POST",
+        credentials: "include",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          tmdbId: movie.id,
+          movieName: movie.title,
+          movieYear: movieYear,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Elokuvan lisääminen epäonnistui");
+      }
+
+      // Haetaan päivitetty elokuvalista
+      const watchlistResponse = await fetch(
+        `/api/groups/${groupId}/watchlist`,
+        {
+          credentials: "include",
+        }
+      );
+
+      const watchlistData = await watchlistResponse.json();
+
+      if (!watchlistResponse.ok) {
+        throw new Error(
+          watchlistData.error || "Elokuvalistan päivittäminen epäonnistui"
+        );
+      }
+
+      setMovies(watchlistData);
+    } catch (error) {
+      setSearchError(error.message);
+    } finally {
+      setAddingMovieId(null);
+    }
+  }
+
   return (
     <section className="group-details-panel">
       <h2>Ryhmän elokuvat ({movies.length})</h2>
@@ -171,6 +226,22 @@ function GroupWatchlist({ groupId }) {
             <article className="group-watchlist-search-movie" key={movie.id}>
               <h4>{movie.title}</h4>
               <p>{movie.release_date?.slice(0, 4)}</p>
+
+              <button
+                type="button"
+                className="group-watchlist-add-button"
+                onClick={() => handleAddMovie(movie)}
+                disabled={
+                  addingMovieId !== null ||
+                  movies.some((item) => item.tmdb_id === movie.id)
+                }
+              >
+                {addingMovieId === movie.id
+                  ? "Lisätään..."
+                  : movies.some((item) => item.tmdb_id === movie.id)
+                  ? "Lisätty"
+                  : "Lisää elokuva"}
+              </button>
             </article>
           ))}
         </div>

@@ -17,12 +17,7 @@ export async function findOrCreateMovie(tmdbId, title, year) {
 }
 
 // luodaan uusi arvostelu
-export async function createReview(
-  userId,
-  movieId,
-  stars,
-  reviewText
-) {
+export async function createReview(userId, movieId, stars, reviewText) {
   const result = await pool.query(
     `INSERT INTO ratings_db
       (user_id, movie_id, rating_starsnumber, rating_text)
@@ -57,12 +52,7 @@ export async function getReviewsByMovie(movieId) {
 }
 
 // päivitetään olemassa oleva arvostelu
-export async function updateReview(
-  userId,
-  movieId,
-  stars,
-  reviewText
-) {
+export async function updateReview(userId, movieId, stars, reviewText) {
   const result = await pool.query(
     `UPDATE ratings_db
      SET
