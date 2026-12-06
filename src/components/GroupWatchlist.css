@@ -1,3 +1,4 @@
+
 /* Ryhmän elokuvalista */
 .group-watchlist {
     display: flex;
@@ -8,9 +9,10 @@
   /* Ryhmän elokuvalistan yksittäinen elokuva */
   .group-watchlist-movie {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) 160px 160px;
     align-items: center;
-    gap: 6px 16px;
+    column-gap: 16px;
+    row-gap: 6px;
     padding: 16px;
     border: 1px solid #dddddd;
     border-radius: 8px;
@@ -19,39 +21,148 @@
   /* Elokuvan nimi */
   .group-watchlist-movie h3 {
     grid-column: 1;
+    grid-row: 1;
     margin: 0;
+    overflow-wrap: anywhere;
   }
   
   /* Elokuvan julkaisuvuosi */
   .group-watchlist-movie p {
     grid-column: 1;
+    grid-row: 2;
     margin: 0;
     color: #b5ada1;
   }
   
-  /* Elokuvan poistamispainike */
-  .group-watchlist-movie .group-watchlist-remove-button {
+  /* Toimintopainikkeiden yhteinen tyyli */
+  .group-watchlist-movie button.group-watchlist-vote-button,
+  .group-watchlist-movie button.group-watchlist-remove-button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 160px !important;
+    height: 42px !important;
+    min-height: 42px;
+    padding: 8px 12px !important;
+    margin: 0 !important;
+    gap: 6px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  
+  /* Elokuvan äänestyspainike */
+  .group-watchlist-movie button.group-watchlist-vote-button {
     grid-column: 2;
+    grid-row: 1 / 3;
+    background-color: transparent;
+    border: 1px solid #467e83;
+    color: #fff0d6;
+  }
+  
+  /* Äänestyspainikkeen hover-tila */
+  .group-watchlist-movie .group-watchlist-vote-button:hover:not(:disabled) {
+    background-color: #307e85;
+    border-color: #307e85;
+  }
+  
+  /* Käyttäjä on äänestänyt elokuvaa */
+  .group-watchlist-movie .group-watchlist-vote-button.voted {
+    background-color: #23636a;
+    border-color: #23636a;
+    color: #fff0d6;
+  }
+  
+  /* Äänestetyn painikkeen hover-tila */
+  .group-watchlist-movie .group-watchlist-vote-button.voted:hover:not(:disabled) {
+    background-color: #307e85;
+    border-color: #307e85;
+  }
+  
+  /* Elokuvan poistamispainike */
+  .group-watchlist-movie button.group-watchlist-remove-button {
+    grid-column: 3;
     grid-row: 1 / 3;
     background-color: #a63d40;
     color: #fff0d6;
+    border: 1px solid #a63d40;
+  }
+  
+  /* Poistamispainikkeen hover-tila */
+  .group-watchlist-movie .group-watchlist-remove-button:hover:not(:disabled) {
+    background-color: #873033;
+    border-color: #873033;
+  }
+  
+  /* Käytöstä poistetut toimintopainikkeet */
+  .group-watchlist-movie .group-watchlist-vote-button:disabled,
+  .group-watchlist-movie .group-watchlist-remove-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* Toimintopainikkeiden ryhmä */
+  .group-watchlist-movie .group-watchlist-actions {
+    grid-column: 2 / 4;
+    grid-row: 1 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+  
+  /* Elokuvahakulomake */
+  .group-watchlist-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  /* Elokuvahaun syöttökenttä */
+  .group-watchlist-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid #467e83;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #fff0d6;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  
+  /* Hakukentän paikkamerkki */
+  .group-watchlist-search input::placeholder {
+    color: #b5ada1;
+  }
+  
+  /* Elokuvahaun hakupainike */
+  .group-watchlist-search button {
+    background-color: #23636a;
+    color: #fff0d6;
     border: none;
     border-radius: 6px;
-    padding: 10px 16px;
-    margin: 0;
+    padding: 10px 20px;
     font-family: inherit;
     font-size: 14px;
     cursor: pointer;
     transition: background-color 0.2s;
   }
   
-  /* Poistamispainikkeen tyyli hiiren ollessa sen päällä */
-  .group-watchlist-movie .group-watchlist-remove-button:hover:not(:disabled) {
-    background-color: #873033;
+  /* Hakupainikkeen hover-tila */
+  .group-watchlist-search button:hover:not(:disabled) {
+    background-color: #307e85;
   }
   
-  /* Poistamispainikkeen tyyli, kun painike ei ole käytettävissä */
-  .group-watchlist-movie .group-watchlist-remove-button:disabled {
+  /* Käytöstä poistettu hakupainike */
+  .group-watchlist-search button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -103,18 +214,72 @@
     border: none;
     border-radius: 6px;
     padding: 8px 12px;
+    font-family: inherit;
     cursor: pointer;
     width: 100%;
     margin-top: auto;
+    transition: background-color 0.2s;
   }
   
-  /* Lisäämispainikkeen tyyli hiiren ollessa sen päällä */
+  /* Lisäämispainikkeen hover-tila */
   .group-watchlist-add-button:hover:not(:disabled) {
     background-color: #307e85;
   }
   
-  /* Lisäämispainikkeen tyyli, kun painike ei ole käytettävissä */
+  /* Käytöstä poistettu lisäämispainike */
   .group-watchlist-add-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
+  
+  /* Näppäimistökohdistuksen näkyvyys */
+  .group-watchlist-movie button:focus-visible,
+  .group-watchlist-search button:focus-visible,
+  .group-watchlist-search input:focus-visible,
+  .group-watchlist-add-button:focus-visible {
+    outline: 2px solid #fff0d6;
+    outline-offset: 3px;
+  }
+  
+  /* Mobiilinäkymä */
+  @media (max-width: 600px) {
+    .group-watchlist-movie {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  
+    .group-watchlist-movie h3 {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  
+    .group-watchlist-movie p {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  
+    .group-watchlist-movie button.group-watchlist-vote-button {
+      grid-column: 1;
+      grid-row: 3;
+      width: 100% !important;
+      font-size: 13px;
+      white-space: normal;
+    }
+  
+    .group-watchlist-movie button.group-watchlist-remove-button {
+      grid-column: 2;
+      grid-row: 3;
+      width: 100% !important;
+      font-size: 13px;
+      white-space: normal;
+    }
+  
+    .group-watchlist-movie .group-watchlist-actions {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+  
