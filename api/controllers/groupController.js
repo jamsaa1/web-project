@@ -17,6 +17,10 @@ import {
   getGroupWatchlist,
   addMovieToGroupWatchlist,
   removeMovieFromGroupWatchlist,
+  addMovieVote,
+  removeMovieVote,
+  getMovieVoteCount,
+  hasUserVoted,
 } from "../models/groupModel.js";
 
 // GET: haetaan kaikki julkiset ryhmät
@@ -943,6 +947,82 @@ export async function removeWatchlistMovie(req, res) {
 
     return res.status(500).json({
       error: "Elokuvan poistaminen epäonnistui",
+    });
+  }
+}
+// Lisätään tai poistetaan käyttäjän ääni
+export async function voteMovie(req, res) {
+  try {
+    // Haetaan kirjautuneen käyttäjän tunniste
+    const userId = req.session.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään äänestääksesi",
+      });
+    }
+
+    // Haetaan ryhmän ja elokuvan tunnisteet
+    const groupId = Number(req.params.groupId);
+    const movieId = Number(req.params.movieId);
+
+    // Tarkistetaan ryhmätunniste
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    // Tarkistetaan elokuvatunniste
+    if (!Number.isInteger(movieId) || movieId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen elokuvatunniste",
+      });
+    }
+
+    // Haetaan elokuvalista ja tarkistetaan jäsenyys
+    const watchlist = await getGroupWatchlist(groupId, userId);
+
+    if (watchlist === null) {
+      return res.status(403).json({
+        error: "Et ole ryhmän jäsen",
+      });
+    }
+
+    // Tarkistetaan, onko elokuva ryhmän listalla
+    const movieExists = watchlist.some((movie) => movie.movie_id === movieId);
+
+    if (!movieExists) {
+      return res.status(404).json({
+        error: "Elokuvaa ei löytynyt ryhmän listalta",
+      });
+    }
+
+    // Tarkistetaan käyttäjän aikaisempi ääni
+    const hasVoted = await hasUserVoted(groupId, movieId, userId);
+
+    // Lisätään tai poistetaan ääni
+    if (hasVoted) {
+      await removeMovieVote(groupId, movieId, userId);
+    } else {
+      await addMovieVote(groupId, movieId, userId);
+    }
+
+    // Haetaan äänten määrä ja käyttäjän äänen tila
+    const voteCount = await getMovieVoteCount(groupId, movieId);
+
+    const hasVotedNow = await hasUserVoted(groupId, movieId, userId);
+
+    return res.status(200).json({
+      movie_id: movieId,
+      vote_count: voteCount,
+      has_voted: hasVotedNow,
+    });
+  } catch (error) {
+    console.error("Vote movie error:", error);
+
+    return res.status(500).json({
+      error: "Äänestäminen epäonnistui",
     });
   }
 }
