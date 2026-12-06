@@ -17,13 +17,19 @@ export async function findOrCreateMovie(tmdbId, title, year) {
 }
 
 // luodaan uusi arvostelu
-export async function createReview(userId, movieId, stars, reviewText) {
+export async function createReview(
+  userId,
+  movieId,
+  stars,
+  reviewText,
+  visibility = "public"
+) {
   const result = await pool.query(
     `INSERT INTO ratings_db
-      (user_id, movie_id, rating_starsnumber, rating_text)
-     VALUES ($1, $2, $3, $4)
+      (user_id, movie_id, rating_starsnumber, rating_text, rating_visibility)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING *`,
-    [userId, movieId, stars, reviewText || null]
+    [userId, movieId, stars, reviewText || null, visibility]
   );
 
   return result.rows[0];
@@ -52,17 +58,24 @@ export async function getReviewsByMovie(movieId) {
 }
 
 // päivitetään olemassa oleva arvostelu
-export async function updateReview(userId, movieId, stars, reviewText) {
+export async function updateReview(
+  userId,
+  movieId,
+  stars,
+  reviewText,
+  visibility = "public"
+) {
   const result = await pool.query(
     `UPDATE ratings_db
      SET
        rating_starsnumber = $3,
        rating_text = $4,
+       rating_visibility = $5,
        rating_updated_at = CURRENT_TIMESTAMP
      WHERE user_id = $1
        AND movie_id = $2
      RETURNING *`,
-    [userId, movieId, stars, reviewText || null]
+    [userId, movieId, stars, reviewText || null, visibility]
   );
 
   return result.rows[0] || null;
@@ -110,6 +123,7 @@ export async function getMyReviews(userId) {
        r.rating_id,
        r.rating_starsnumber,
        r.rating_text,
+       r.rating_visibility,
        r.rating_created_at,
        r.rating_updated_at,
        m.tmdb_id,

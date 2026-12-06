@@ -19,10 +19,21 @@ function isValidRating(stars) {
   );
 }
 
+function isValidVisibility(visibility) {
+  return ["public", "private"].includes(visibility);
+}
+
 // POST: luodaan uusi arvostelu
 export async function addReview(req, res) {
   try {
-    const { tmdbId, title, year, stars, reviewText } = req.body;
+    const {
+      tmdbId,
+      title,
+      year,
+      stars,
+      reviewText,
+      visibility = "public",
+    } = req.body;
 
     if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
       return res.status(400).json({ error: "Virheellinen elokuvatunniste" });
@@ -50,6 +61,12 @@ export async function addReview(req, res) {
       return res.status(400).json({ error: "Arvosteluteksti on liian pitkä" });
     }
 
+    if (!isValidVisibility(visibility)) {
+      return res.status(400).json({
+        error: "Näkyvyyden tulee olla public tai private",
+      });
+    }
+
     if (!req.session.userId) {
       return res.status(401).json({
         error: "Kirjaudu sisään arvostellaksesi elokuvan",
@@ -66,7 +83,8 @@ export async function addReview(req, res) {
       req.session.userId,
       movieId,
       stars,
-      reviewText?.trim() || null
+      reviewText?.trim() || null,
+      visibility
     );
 
     return res.status(201).json(review);
@@ -110,7 +128,7 @@ export async function getMovieReviews(req, res) {
 export async function editReview(req, res) {
   try {
     const tmdbId = Number(req.params.tmdbId);
-    const { stars, reviewText } = req.body;
+    const { stars, reviewText, visibility = "public" } = req.body;
 
     if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
       return res.status(400).json({ error: "Virheellinen elokuvatunniste" });
@@ -134,6 +152,12 @@ export async function editReview(req, res) {
       return res.status(400).json({ error: "Arvosteluteksti on liian pitkä" });
     }
 
+    if (!isValidVisibility(visibility)) {
+      return res.status(400).json({
+        error: "Näkyvyyden tulee olla public tai private",
+      });
+    }
+
     if (!req.session.userId) {
       return res.status(401).json({
         error: "Kirjaudu sisään muokataksesi arvostelua",
@@ -150,7 +174,8 @@ export async function editReview(req, res) {
       req.session.userId,
       movieId,
       stars,
-      reviewText?.trim() || null
+      reviewText?.trim() || null,
+      visibility
     );
 
     if (!review) {

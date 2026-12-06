@@ -24,6 +24,7 @@ export default function ReviewSection({ movie, user }) {
   const [reviews, setReviews] = useState([]);
   const [stars, setStars] = useState("5");
   const [reviewText, setReviewText] = useState("");
+  const [visibility, setVisibility] = useState("public");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -55,6 +56,12 @@ export default function ReviewSection({ movie, user }) {
               setMyReview(existing);
               setStars(String(existing.rating_starsnumber));
               setReviewText(existing.rating_text || "");
+              setVisibility(existing.rating_visibility || "public");
+            } else {
+              setMyReview(null);
+              setStars("5");
+              setReviewText("");
+              setVisibility("public");
             }
           }
         }
@@ -81,6 +88,7 @@ export default function ReviewSection({ movie, user }) {
       year,
       stars: Number(stars),
       reviewText,
+      visibility,
     };
 
     try {
@@ -104,6 +112,7 @@ export default function ReviewSection({ movie, user }) {
       }
 
       setMyReview(data);
+      setVisibility(data.rating_visibility || visibility);
       setMessage("Arvostelu tallennettu!");
 
       const reviewsResponse = await fetch(`/api/reviews/${tmdbId}`);
@@ -155,6 +164,7 @@ export default function ReviewSection({ movie, user }) {
       setMyReview(null);
       setStars("5");
       setReviewText("");
+      setVisibility("public");
       setMessage("Arvostelu poistettu!");
     } catch (error) {
       console.error("Arvostelun poistaminen epäonnistui:", error);
@@ -198,6 +208,20 @@ export default function ReviewSection({ movie, user }) {
             rows={4}
             placeholder="Kerro ajatuksesi elokuvasta..."
           />
+
+          <label htmlFor="review-visibility">Arvostelun näkyvyys</label>
+          <select
+            id="review-visibility"
+            value={visibility}
+            onChange={(event) => setVisibility(event.target.value)}
+          >
+            <option value="public">
+              Julkinen – näkyy kaikille
+            </option>
+            <option value="private">
+              Yksityinen – näkyy vain sinulle
+            </option>
+          </select>
 
           <div className="review-form-footer">
             <span>{reviewText.length}/5000 merkkiä</span>

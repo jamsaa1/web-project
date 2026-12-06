@@ -311,6 +311,12 @@ export default function ProfilePage({ user }) {
 
                 <div className="recent-review-footer">
                   <span>
+                    {review.rating_visibility === 'private'
+                      ? '🔒 Yksityinen'
+                      : '🌐 Julkinen'}
+                  </span>
+
+                  <span>
                     Päivitetty: {new Date(
                       review.rating_updated_at || review.rating_created_at
                     ).toLocaleDateString('fi-FI')}
