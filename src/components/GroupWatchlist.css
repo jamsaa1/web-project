@@ -1,0 +1,120 @@
+/* Ryhmän elokuvalista */
+.group-watchlist {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  /* Ryhmän elokuvalistan yksittäinen elokuva */
+  .group-watchlist-movie {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 16px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+  }
+  
+  /* Elokuvan nimi */
+  .group-watchlist-movie h3 {
+    grid-column: 1;
+    margin: 0;
+  }
+  
+  /* Elokuvan julkaisuvuosi */
+  .group-watchlist-movie p {
+    grid-column: 1;
+    margin: 0;
+    color: #b5ada1;
+  }
+  
+  /* Elokuvan poistamispainike */
+  .group-watchlist-movie .group-watchlist-remove-button {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    background-color: #a63d40;
+    color: #fff0d6;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin: 0;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  /* Poistamispainikkeen tyyli hiiren ollessa sen päällä */
+  .group-watchlist-movie .group-watchlist-remove-button:hover:not(:disabled) {
+    background-color: #873033;
+  }
+  
+  /* Poistamispainikkeen tyyli, kun painike ei ole käytettävissä */
+  .group-watchlist-movie .group-watchlist-remove-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* Elokuvahaun responsiivinen ruudukko */
+  .group-watchlist-search-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  
+  /* Hakutulosten otsikko koko ruudukon leveydelle */
+  .group-watchlist-search-results > h3 {
+    grid-column: 1 / -1;
+  }
+  
+  /* Hakutulosten yksittäinen elokuvakortti */
+  .group-watchlist-search-movie {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    gap: 8px;
+  }
+  
+  /* Elokuvan nimen ja julkaisuvuoden keskittäminen */
+  .group-watchlist-search-movie h4,
+  .group-watchlist-search-movie p {
+    margin: 0;
+    text-align: center;
+  }
+  
+  /* Elokuvan juliste ja kuvasuhde */
+  .group-watchlist-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    height: auto;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  
+  /* Elokuvan lisäämispainike */
+  .group-watchlist-add-button {
+    background-color: #23636a;
+    color: #fff0d6;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: auto;
+  }
+  
+  /* Lisäämispainikkeen tyyli hiiren ollessa sen päällä */
+  .group-watchlist-add-button:hover:not(:disabled) {
+    background-color: #307e85;
+  }
+  
+  /* Lisäämispainikkeen tyyli, kun painike ei ole käytettävissä */
+  .group-watchlist-add-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }

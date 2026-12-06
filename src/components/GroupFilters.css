@@ -1,0 +1,138 @@
+
+.group-filters-panel {
+    background-color: var(--color-text);
+    color: var(--color-background);
+    padding: 18px;
+    border-radius: 8px;
+  }
+  
+  .group-filters-panel label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  
+  .group-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+  
+    border: 1px solid var(--color-background);
+    border-radius: 5px;
+  }
+  
+  .group-search img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) invert(1);
+  }
+  
+  .group-search input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: var(--color-background);
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  
+  .group-search input::placeholder {
+    color: var(--color-background);
+    opacity: 0.6;
+  }
+  
+  .group-clear-filters {
+    width: 100%;
+    margin-top: 20px;
+    padding: 10px;
+  
+    background: transparent;
+    color: var(--color-background);
+    font-family: var(--font-body);
+  
+    border: 1px solid var(--color-accent);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .group-clear-filters:hover {
+    background-color: var(--color-accent);
+    color: var(--color-text);
+  }
+  
+
+.group-details-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  
+  .group-leave-button {
+    background: transparent;
+    color: #ef9999;
+    border: 1px solid #ef9999;
+    border-radius: 5px;
+    padding: 10px 18px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .group-leave-button:hover:not(:disabled) {
+    background-color: #ef9999;
+    color: var(--color-text);
+  }
+  
+  .group-leave-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+
+.group-edit-button,
+.group-delete-button {
+  border-radius: 5px;
+  padding: 10px 18px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Muokkaa ryhmää */
+
+.group-edit-button {
+  background-color: var(--color-primary);
+  color: var(--color-background);
+  border: 1px solid var(--color-primary);
+}
+
+.group-edit-button:hover:not(:disabled) {
+  background-color: var(--color-background);
+  color: var(--color-primary);
+}
+
+/* Poista ryhmä */
+
+.group-delete-button {
+  background-color: #A52A2A;
+  color: var(--color-background);
+  border: 1px solid #A52A2A;
+}
+
+.group-delete-button:hover:not(:disabled) {
+  background-color: #C0392B;
+}
+
+.group-edit-button:disabled,
+.group-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+  

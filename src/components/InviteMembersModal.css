@@ -1,0 +1,174 @@
+
+/* Ryhmän jäsenten kutsuminen */
+
+.invite-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+  
+  .invite-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    background-color: var(--color-primary);
+    color: var(--color-background);
+    border-radius: 10px;
+    padding: 24px;
+    font-family: var(--font-body);
+  }
+  
+  .invite-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .invite-modal-header h2 {
+    margin: 0;
+  }
+  
+  .invite-modal-close {
+    background: transparent;
+    border: none;
+    color: var(--color-background);
+    font-size: 30px;
+    cursor: pointer;
+  }
+  
+  .invite-modal-description {
+    margin: 12px 0 20px;
+    font-size: 14px;
+  }
+  
+  .invite-search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .invite-search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  
+  .invite-search-button,
+  .invite-user-button {
+    background-color: var(--color-accent);
+    color: var(--color-background);
+    border: none;
+    border-radius: 5px;
+    padding: 10px 16px;
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+  
+  .invite-search-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .invite-search-button img {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .invite-users-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .invite-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+  }
+  
+  .invite-user-avatar {
+    width: 30px;
+    height: 30px;
+    filter: brightness(0) invert(1);
+  }
+  
+  .invite-user-name {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-weight: bold;
+  }
+  
+  .invite-search-button:hover:not(:disabled),
+  .invite-user-button:hover:not(:disabled) {
+    background-color: var(--color-background);
+    color: var(--color-accent);
+  }
+  
+  .invite-error {
+    color: #FFB4B4;
+    font-size: 14px;
+  }
+  
+  .invite-success {
+    color: #B5F5C5;
+    font-size: 14px;
+  }
+  
+  .invite-empty {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+  
+  .invite-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+  
+  .invite-cancel-button {
+    background: transparent;
+    border: 1px solid var(--color-background);
+    color: var(--color-background);
+    border-radius: 5px;
+    padding: 8px 18px;
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+  
+  .invite-modal button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  @media (max-width: 480px) {
+    .invite-modal {
+      padding: 16px;
+    }
+  
+    .invite-search-form {
+      flex-direction: column;
+    }
+  
+    .invite-search-button {
+      justify-content: center;
+    }
+  }
+  

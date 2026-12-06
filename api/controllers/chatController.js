@@ -1,8 +1,7 @@
 import {
   getGroupMessages,
   createGroupMessage,
-  isGroupMember,
-  getUserGroups
+  isGroupMember
 } from "../models/chatModel.js";
 
 // Hakee ryhmän chatviestit
@@ -48,7 +47,7 @@ export async function getMessages(req, res) {
   }
 }
 
- // Lähettää uuden viestin ryhmän chattiin
+// Lähettää uuden viestin ryhmän chattiin
 export async function sendMessage(req, res) {
   try {
     const groupId = Number(req.params.groupId);
@@ -103,29 +102,6 @@ export async function sendMessage(req, res) {
 
     return res.status(500).json({
       error: "Viestin lähettäminen epäonnistui"
-    });
-  }
-}
-
-// Hakee kirjautuneen käyttäjän omat ryhmät
-export async function getMyGroups(req, res) {
-  try {
-    const userId = req.session?.userId;
-
-    if (!userId) {
-      return res.status(401).json({
-        error: "Kirjaudu sisään nähdäksesi ryhmäsi."
-      });
-    }
-
-    const groups = await getUserGroups(userId);
-
-    return res.json({ groups });
-  } catch (error) {
-    console.error("Ryhmien hakeminen epäonnistui:", error);
-
-    return res.status(500).json({
-      error: "Ryhmien hakeminen epäonnistui."
     });
   }
 }

@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import GroupHero from "./components/GroupHero";
-import GroupChat from "./components/GroupChat";
+import GroupsPage from "./components/GroupsPage";
 import MovieSearch from "./components/MovieSearch";
 import RecommendedMovies from "./components/RecommendedMovies";
 import RecentReviews from "./components/RecentReviews";
@@ -11,18 +10,14 @@ import ProfilePage from "./components/profileComponents/ProfilePage";
 import UserSearch from "./components/profileComponents/UserSearch";
 import PublicProfile from "./components/profileComponents/PublicProfile";
 import Register from "./components/profileComponents/Register";
-import RecommendedMovies from "./components/RecommendedMovies";
-import RecentReviews from "./components/RecentReviews";
 import MovieDetails from "./components/MovieDetails";
-import MovieSearch from "./components/MovieSearch";
 import GroupHero from "./components/GroupHero";
 import AboutUs from "./components/AboutUs";
-import Navbar from "./components/Navbar";
+import GroupDetails from "./components/GroupDetails";
 import Footer from "./components/Footer";
 import Logout from "./components/Logout";
 import Lists from "./components/Lists";
 import Login from "./components/Login";
-import Hero from "./components/Hero";
 import "./App.css";
 
 function App() {
@@ -30,12 +25,6 @@ function App() {
 
   const [user, setUser] = useState(null);
   const [checkingLogin, setCheckingLogin] = useState(true);
-
-  // Käyttäjän ryhmät
-  const [groups, setGroups] = useState([]);
-  const [selectedGroupId, setSelectedGroupId] = useState(null);
-  const [loadingGroups, setLoadingGroups] = useState(false);
-  const [groupsError, setGroupsError] = useState("");
 
   // Tarkistetaan kirjautuminen
   useEffect(() => {
@@ -64,56 +53,6 @@ function App() {
 
     checkLogin();
   }, []);
-
-  // Haetaan kirjautuneen käyttäjän ryhmät
-  useEffect(() => {
-    if (
-      currentPath !== "/ryhmat" ||
-      checkingLogin ||
-      !user
-    ) {
-      return;
-    }
-
-    let cancelled = false;
-
-    async function loadGroups() {
-      setLoadingGroups(true);
-      setGroupsError("");
-
-      try {
-        const response = await fetch("/api/groups/mine", {
-          credentials: "include",
-        });
-
-        if (!response.ok) {
-          throw new Error("Ryhmien hakeminen epäonnistui.");
-        }
-
-        const data = await response.json();
-
-        if (!cancelled) {
-          setGroups(data.groups || []);
-        }
-      } catch (error) {
-        console.error("Ryhmien hakeminen epäonnistui:", error);
-
-        if (!cancelled) {
-          setGroupsError(error.message);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingGroups(false);
-        }
-      }
-    }
-
-    loadGroups();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [currentPath, checkingLogin, user]);
 
   return (
     <div className="app-layout">
@@ -161,103 +100,16 @@ function App() {
           <MovieDetails user={user} />
         )}
 
-        {/* Ryhmät-sivu */}
-        {currentPath === "/ryhmat" && (
-          <>
-            <GroupHero />
-
-            {!checkingLogin && (
-              user ? (
-                <section
-                  style={{
-                    maxWidth: "800px",
-                    margin: "30px auto",
-                    padding: "20px",
-                  }}
-                >
-                  <h2>Omat ryhmät</h2>
-
-                  {loadingGroups && (
-                    <p>Ladataan ryhmiä...</p>
-                  )}
-
-                  {groupsError && (
-                    <p role="alert">{groupsError}</p>
-                  )}
-
-                  {!loadingGroups &&
-                    !groupsError &&
-                    groups.length === 0 && (
-                      <p>
-                        Et kuulu vielä yhteenkään ryhmään.
-                      </p>
-                    )}
-
-                  {!loadingGroups &&
-                    !groupsError &&
-                    groups.length > 0 && (
-                      <>
-                        <p>
-                          Valitse ryhmä avataksesi keskustelun.
-                        </p>
-
-                        <div
-                          style={{
-                            display: "flex",
-                            flexWrap: "wrap",
-                            gap: "10px",
-                            marginBottom: "20px",
-                          }}
-                        >
-                          {groups.map((group) => (
-                            <button
-                              key={group.group_id}
-                              type="button"
-                              onClick={() =>
-                                setSelectedGroupId(
-                                  group.group_id
-                                )
-                              }
-                              style={{
-                                padding: "10px 16px",
-                                cursor: "pointer",
-                                borderRadius: "8px",
-                                border:
-                                  selectedGroupId ===
-                                  group.group_id
-                                    ? "2px solid #4caf50"
-                                    : "1px solid #aaa",
-                              }}
-                            >
-                              {group.group_name}
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-
-                  {!loadingGroups &&
-                    !groupsError &&
-                    groups.some(
-                      (group) =>
-                        group.group_id === selectedGroupId
-                    ) && (
-                      <GroupChat
-                        key={selectedGroupId}
-                        groupId={selectedGroupId}
-                        currentUserId={user.id}
-                      />
-                    )}
-                </section>
-              ) : (
-                <p>
-                  Kirjaudu sisään käyttääksesi
-                  ryhmäkeskustelua.
-                </p>
-              )
-            )}
-          </>
+        {/* Ryhmien pääsivu */}
+        {currentPath === "/ryhmat" && !checkingLogin && (
+          <GroupsPage user={user} />
         )}
+
+        {/* Yksittäisen ryhmän oma sivu */}
+        {/^\/ryhmat\/\d+$/.test(currentPath) &&
+          !checkingLogin && (
+            <GroupDetails user={user} />
+          )}
 
         {currentPath === "/profiili" &&
           !checkingLogin && (
