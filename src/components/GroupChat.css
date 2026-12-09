@@ -162,3 +162,66 @@
   color: #555;
   margin: 0 0 12px;
 }
+
+.chat-date-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  color: #666;
+  font-size: 12px;
+  text-align: center;
+}
+
+.chat-date-divider::before,
+.chat-date-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #ccc;
+}
+/* Uusien viestien erotin */
+.chat-new-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  color: #246b65;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.chat-new-divider::before,
+.chat-new-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #246b65;
+}
+
+
+.chat-latest {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.chat-latest-button {
+  padding: 8px 18px;
+  background-color: #246b65;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chat-latest-button:hover {
+  background-color: #18514c;
+}
+
+.chat-latest-button:focus-visible {
+  outline: 2px solid #26776b;
+  outline-offset: 3px;
+}
