@@ -1,0 +1,137 @@
+#luo-lista-nappi {
+    width: 12%;
+    height: 35px;
+    margin: 20px;
+    
+    border: 2px solid rgb(227, 223, 214);
+    border-radius: 8px;
+    background-color: rgb(255, 252, 247);
+
+    color: rgb(35, 102, 109);
+    font-family: var(--font-body);
+    line-height: 0px;
+
+    cursor: pointer;
+}
+
+.luo-lista {
+    display: flex;
+    width: 70%;
+    height:fit-content;
+    justify-content:space-evenly;
+
+    margin: 20px;
+    background-color: rgb(221, 206, 181);
+    border-radius: 9px;
+}
+
+.form-inputs {
+    width: 100%;
+    height: 35px;
+    padding: 10px;
+    margin: 20px;
+
+    border: 2px solid rgb(186, 171, 144);
+    border-radius: 8px;
+    background-color: rgb(255, 252, 247);
+
+    color: rgb(35, 102, 109);
+    font-family: var(--font-body);
+}
+
+
+.submit-button {
+    width: 10%;
+    height: 35px;
+    padding: 10px;
+    margin: 20px;
+    
+
+    border: 2px solid rgb(227, 223, 214);
+    border-radius: 8px;
+    background-color: rgb(255, 252, 247);
+
+    color: rgb(35, 102, 109);
+    font-family: var(--font-body);
+    line-height: 0px;
+
+    cursor: pointer;
+}
+
+.buttons {
+    width: 12%;
+    height: 25px;
+    margin: 20px;
+
+    border: 2px solid rgb(227, 223, 214);
+    border-radius: 8px;
+    background-color: rgb(255, 252, 247);
+
+    color: rgb(35, 102, 109);
+    font-family: var(--font-body);
+    line-height: 0px;
+
+    cursor: pointer;
+}
+
+.list-content {
+    width: 80%;
+    height: 25px;
+    padding: 10px;
+    margin: 25px;
+
+    font-family: var(--font-body);
+    align-items:center;  
+}
+
+#title {
+    color: rgb(35, 102, 109);
+    font-family: var(--font-body);  
+    width: 50%;
+    height: 25px;
+    padding: 10px;
+    margin: 20px;
+}
+
+.lists {
+    width: 50%;
+    padding: 5px; 
+    height:fit-content;
+    margin: 20px;
+    background-color: rgb(221, 206, 181);
+    border-radius: 9px;
+    
+}
+
+.listmovies-content {
+    width: 75%;
+    padding: 5px;
+    margin: 20px;
+
+    color: rgb(35, 102, 109);
+    font-family: var(--font-body);
+    justify-content: space-evenly;
+}
+
+#takaisin-nappi {   
+    
+    margin-bottom: 20px;
+    margin-left : 20px;
+    font-family: var(--font-body);
+
+    background-color: #ac7435;
+    color: rgb(255, 255, 255);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    
+}
+
+#info-text {
+
+    text-align:center;
+    color: rgb(35, 102, 109);
+
+}

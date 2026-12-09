@@ -5,6 +5,7 @@ import Register from "./components/profileComponents/Register";
 import RecommendedMovies from "./components/RecommendedMovies";
 import RecentReviews from "./components/RecentReviews";
 import MovieDetails from "./components/MovieDetails";
+import ListDetails from "./components/ListDetails";
 import MovieSearch from "./components/MovieSearch";
 import GroupHero from "./components/GroupHero";
 import AboutUs from "./components/AboutUs";
@@ -98,6 +99,7 @@ function App() {
 
         {currentPath === "/listat" && <Lists/>}
 
+        {/^\/listat\/\d+$/.test(currentPath) && <ListDetails />}
 
         {currentPath === "/kirjaudu" &&
           !checkingLogin &&

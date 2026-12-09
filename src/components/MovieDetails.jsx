@@ -356,19 +356,25 @@ export default function MovieDetails() {
         >
 
         <select
+          style={{
+            fontFamily: "Anonymous Pro",
+            border: "2px solid #baab90",
+            borderRadius: "6px",
+            backgroundColor: "#fffcf7",
+            padding: "8px 18px"
+          }}
           value={selectedListId}
           onChange={(e) => setSelectedListId(e.target.value)}
         >
-
-        {lists.map((list) => (
-          <option
-            key={list.list_id}
-            value={list.list_id}
-          >
-            {list.list_name}
-          </option>
-        ))}
-
+          {lists.map((list) => (
+            <option
+              
+              key={list.list_id}
+              value={list.list_id}
+            >
+              {list.list_name}
+            </option>
+          ))}
         </select>
 
         <button
@@ -379,7 +385,8 @@ export default function MovieDetails() {
             border: "none",
             padding: "10px 20px",
             borderRadius: "6px",
-            cursor: "pointer"
+            cursor: "pointer",
+            fontFamily: "Anonymous Pro"
           }}
         > Lisää listalle </button>
 

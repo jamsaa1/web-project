@@ -79,8 +79,7 @@ export async function getList(listId) {
 
 export async function getListMovies(listId) {
     const result = await pool.query(
-        `
-        SELECT
+        `SELECT
             m.movie_id,
             m.tmdb_id,
             m.movie_name,
@@ -88,8 +87,7 @@ export async function getListMovies(listId) {
         FROM listmovies_db lm
         JOIN movies_db m
             ON lm.movie_id = m.movie_id
-        WHERE lm.list_id = $1
-        `,
+        WHERE lm.list_id = $1`,
         [listId]
     );
 
