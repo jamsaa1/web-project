@@ -40,9 +40,9 @@ const footerSections = [
   {
     title: "Tuki",
     links: [
-      { label: "About Us", href: "/about-us" },
-      { label: "Contact" },
-      { label: "Help & FAQ" },
+      { label: "Tietoa meistä", href: "/about-us" },
+      { label: "Ota yhteyttä" },
+      { label: "Ohjeet ja UKK" },
     ],
   },
   {

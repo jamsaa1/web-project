@@ -1,0 +1,71 @@
+.kayttajahaku {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 30px;
+}
+
+.kayttajahaku h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.kayttajahaku form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.kayttajahaku input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.kayttajahaku button {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 10px;
+  background-color: #6c5ce7;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.kayttajahaku button:hover {
+  background-color: #5649c0;
+}
+
+.kayttajahaku button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.kayttajahaku .hakutulos {
+  padding: 18px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background-color: #252535;
+}
+
+.kayttajahaku .hakutulos a {
+  color: white;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.kayttajahaku .hakutulos:hover {
+  background-color: #35354a;
+}
+
+@media (max-width: 600px) {
+  .kayttajahaku {
+    padding: 20px;
+  }
+
+  .kayttajahaku form {
+    flex-direction: column;
+  }
+}

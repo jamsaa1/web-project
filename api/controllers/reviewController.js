@@ -5,6 +5,8 @@ import {
   getReviewsByMovie,
   updateReview,
   getRecentReviews,
+  getMyReviews,
+  deleteReview as deleteReviewFromModel,
 } from "../models/reviewModel.js";
 
 // arvostelun tarkistus
@@ -171,6 +173,75 @@ export async function getRecentMovieReviews(req, res) {
 
     return res.status(500).json({
       error: "Viimeisimpien arvostelujen hakeminen epäonnistui",
+    });
+  }
+}
+
+// GET: haetaan kirjautuneen käyttäjän omat arvostelut
+export async function getMyReviewsController(req, res) {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään nähdäksesi omat arvostelusi",
+      });
+    }
+
+    const reviews = await getMyReviews(req.session.userId);
+
+    return res.json(reviews);
+  } catch (error) {
+    console.error("Get my reviews error:", error);
+
+    return res.status(500).json({
+      error: "Omien arvostelujen hakeminen epäonnistui",
+    });
+  }
+}
+
+// DELETE: poistetaan kirjautuneen käyttäjän oma arvostelu
+export async function deleteMyReview(req, res) {
+  try {
+    const tmdbId = Number(req.params.tmdbId);
+
+    if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen elokuvatunniste",
+      });
+    }
+
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään poistaaksesi arvostelun",
+      });
+    }
+
+    const movieId = await getMovieIdByTmdbId(tmdbId);
+
+    if (!movieId) {
+      return res.status(404).json({
+        error: "Elokuvaa ei löytynyt",
+      });
+    }
+
+    const deleted = await deleteReviewFromModel(
+      req.session.userId,
+      movieId
+    );
+
+    if (!deleted) {
+      return res.status(404).json({
+        error: "Omaa arvostelua ei löytynyt",
+      });
+    }
+
+    return res.json({
+      message: "Arvostelu poistettu.",
+    });
+  } catch (error) {
+    console.error("Delete review error:", error);
+
+    return res.status(500).json({
+      error: "Arvostelun poistaminen epäonnistui",
     });
   }
 }

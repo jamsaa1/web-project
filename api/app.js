@@ -9,6 +9,8 @@ import movieRouter from "./routes/movieRouter.js";
 import reviewRouter from "./routes/reviewRouter.js";
 import authRouter from "./routes/authRouter.js";
 import listRouter from "./routes/listRouter.js";
+import userRouter from "./routes/userRouter.js";
+import chatRouter from "./routes/chatRouter.js"; // GroupChat
 import { pool } from './models/db.js'
 import session from 'express-session'
 import connectPgSimple from 'connect-pg-simple'
@@ -23,7 +25,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 const PgSession = connectPgSimple(session);
-
 
 if (!process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET puuttuu')
@@ -53,11 +54,13 @@ app.use(session({
 app.use("/api/lists", listRouter);
 app.use("/api/tests", testRouter);
 app.use("/api/reviews", reviewRouter);
-
 app.use("/api/auth", authRouter);
+app.use("/api/users", userRouter);
 
+// Ryhmächatti
+app.use("/api/groups", chatRouter);
 
- // Register TMDB movie routes.
+// Register TMDB movie routes.
 app.use("/api/movies", movieRouter);
 
 // Health check endpoint for database connectivity
