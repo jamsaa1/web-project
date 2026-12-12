@@ -11,6 +11,7 @@ import UserSearch from "./components/profileComponents/UserSearch";
 import PublicProfile from "./components/profileComponents/PublicProfile";
 import Register from "./components/profileComponents/Register";
 import MovieDetails from "./components/MovieDetails";
+import ListDetails from "./components/ListDetails";
 import GroupHero from "./components/GroupHero";
 import AboutUs from "./components/AboutUs";
 import GroupDetails from "./components/GroupDetails";
@@ -67,7 +68,7 @@ function App() {
               <div className="home-main">
                 <RecommendedMovies />
               </div>
-              
+
               <aside className="home-sidebar">
                 <RecentReviews />
                 {/* aktiiviset ryhmät tähän myöhemmin */}
@@ -75,13 +76,10 @@ function App() {
 
               <div className="home-main">
                 <h2>Listat</h2>
-                <a 
-                  href="/listat" className="lista"
-                >
+                <a href="/listat" className="lista">
                   Siirry luomaan listoja
                 </a>
               </div>
-
             </div>
           </>
         )}
@@ -128,8 +126,11 @@ function App() {
           <Register />
         )}
 
-        {currentPath === "/listat" && <Lists/>}
+        {currentPath === "/listat" && <Lists />}
 
+        {/^\/listat\/\d+$/.test(currentPath) && (
+          <ListDetails />
+        )}
 
         {currentPath === "/kirjaudu" &&
           !checkingLogin &&

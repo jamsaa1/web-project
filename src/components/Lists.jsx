@@ -1,5 +1,6 @@
 import { React, useState, useEffect } from "react"
 import MovieSearch from "./MovieSearch";
+import './Lists.css';
 
 export default function Lists() {
 
@@ -51,7 +52,7 @@ export default function Lists() {
         const data = await response.json();
 
         if (!response.ok) {
-            console.error("jotaki meni pieleen");
+            console.error("listan nimi ei voi olla tyhjä");
             return;
         }
 
@@ -65,13 +66,25 @@ export default function Lists() {
 
     return (
         <section>
-            <h2>Omat listat</h2>
-            <br/>
-            <button onClick={showCreateForm}>Luo uusi lista</button>
+            <h2 id="title">Omat listat</h2>
+
+            <button 
+                id="luo-lista-nappi"
+                onClick={showCreateForm}>
+                <strong>Luo uusi lista</strong>
+            </button>
+
+            <button
+                className="buttons"
+                onClick={() => {
+                setShowMovieSearch(true);
+                }}> Lisää elokuvia 
+            </button>
 
             {showListForm === true && (
                 <form className="luo-lista" onSubmit={handleCreateList}>
                 <input
+                    className="form-inputs"
                     type="text"
                     placeholder="Listan nimi"
                     onChange={ (e) => setListName(e.target.value)}
@@ -79,6 +92,7 @@ export default function Lists() {
                 />
 
                 <select
+                    className="form-inputs"
                     onChange={(e) => setVisibility(e.target.value)}
                     value={visibility}
                 >
@@ -86,34 +100,35 @@ export default function Lists() {
                     <option value="link">Jaettava</option>
                 </select>
 
-                <button type="submit">Valmis</button>
+                <button 
+                    className="submit-button"
+                    type="submit">Valmis</button>
 
             </form>
 
             )}
 
-            {lists.map((list) => (
-                <div key={list.list_id}>
-                <a>{list.list_name}</a>
+            <div className="lists">
 
-                <button
-                    onClick={() => {
-                    setSelectedList(list);
-                    setShowMovieSearch(true);
-                }}
-                > Lisää elokuvia </button>
-                </div>
-            ))}
+                {lists.map((list) => (
+                    <ul
+                        className="list-content"
+                        key={list.list_id}>
+                    <a 
+                        href={`listat/${list.list_id}`}
+                        style={{color: "#23666d"}}
+                        ><strong>{list.list_name}</strong></a>
+                    </ul>
+                ))}
 
-        {showMovieSearch && (
-            <>
-            <h3> Lisää elokuva listalle: {selectedList.list_name} </h3>
-
-            <MovieSearch
-            selectedList={selectedList}
-            />
-            </>
-        )}
+            </div>
+            
+            {showMovieSearch && (
+                <>
+                    <h3 id="info-text"><strong>Valitse elokuva ja lisää se listalle</strong></h3>
+                    <MovieSearch selectedList={selectedList}/>
+                </>
+            )}
 
         </section>
         
