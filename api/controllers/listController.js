@@ -153,7 +153,7 @@ export async function removeList(req, res) {
 // delete; poista elokuva listalta, item on elokuva
 export async function removeListItem(req, res) {
 
-    if (!req.session?.userId) {
+    if (!req.session.userId) {
         return res.status(401).json({
             error: "kirjaudu sisään, jotta voit poistaa elokuvan listalta" 
         });
