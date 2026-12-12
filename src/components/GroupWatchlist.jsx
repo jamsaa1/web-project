@@ -9,6 +9,9 @@ function GroupWatchlist({ groupId }) {
   const [error, setError] = useState(null);
   const [removingMovieId, setRemovingMovieId] = useState(null);
 
+  // Äänestyksen tila
+  const [votingMovieId, setVotingMovieId] = useState(null);
+
   // Elokuvahaun tilat
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -197,6 +200,44 @@ function GroupWatchlist({ groupId }) {
     }
   }
 
+  // Äänestetään ryhmän elokuvaa
+  async function handleVoteMovie(movie) {
+    try {
+      setVotingMovieId(movie.movie_id);
+
+      const response = await fetch(
+        `/api/groups/${groupId}/watchlist/${movie.movie_id}/vote`,
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Äänestäminen epäonnistui");
+      }
+
+      // Päivitetään elokuvan äänet
+      setMovies((previous) =>
+        previous.map((item) =>
+          item.movie_id === movie.movie_id
+            ? {
+                ...item,
+                vote_count: data.vote_count,
+                has_voted: data.has_voted,
+              }
+            : item
+        )
+      );
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setVotingMovieId(null);
+    }
+  }
+
   // Ryhmän elokuvalistan käyttöliittymä
   return (
     <section className="group-details-panel">
@@ -240,18 +281,33 @@ function GroupWatchlist({ groupId }) {
               {/* Elokuvan nimi ja julkaisuvuosi */}
               <h3>{movie.movie_name}</h3>
               <p>{movie.movie_year}</p>
+              <div className="group-watchlist-actions">
+                {/* Elokuvan äänestyspainike */}
+                <button
+                  type="button"
+                  className={`group-watchlist-vote-button ${
+                    movie.has_voted ? "voted" : ""
+                  }`}
+                  onClick={() => handleVoteMovie(movie)}
+                  disabled={votingMovieId !== null || removingMovieId !== null}
+                  aria-pressed={Boolean(movie.has_voted)}
+                >
+                  👍 {movie.vote_count ?? 0}{" "}
+                  {movie.has_voted ? "Peru ääni" : "Äänestä"}
+                </button>
 
-              {/* Elokuvan poistamispainike */}
-              <button
-                type="button"
-                className="group-watchlist-remove-button"
-                onClick={() => handleRemoveMovie(movie)}
-                disabled={removingMovieId !== null}
-              >
-                {removingMovieId === movie.tmdb_id
-                  ? "Poistetaan..."
-                  : "Poista elokuva"}
-              </button>
+                {/* Elokuvan poistamispainike */}
+                <button
+                  type="button"
+                  className="group-watchlist-remove-button"
+                  onClick={() => handleRemoveMovie(movie)}
+                  disabled={removingMovieId !== null}
+                >
+                  {removingMovieId === movie.tmdb_id
+                    ? "Poistetaan..."
+                    : "Poista elokuva"}
+                </button>
+              </div>
             </article>
           ))}
         </div>

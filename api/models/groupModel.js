@@ -232,6 +232,14 @@ export async function leaveGroup(groupId, userId) {
       }
     }
 
+    // Poistetaan käyttäjän äänet ryhmästä
+    await client.query(
+      `DELETE FROM groupvotes_db
+   WHERE group_id = $1
+   AND user_id = $2`,
+      [groupId, userId]
+    );
+
     await client.query(
       `DELETE FROM groupmembers_db
          WHERE group_id = $1
@@ -447,6 +455,14 @@ export async function removeGroupMember(groupId, adminId, memberId) {
       await client.query("ROLLBACK");
       return "not_member";
     }
+
+    // Poistetaan ryhmästä poistettavan jäsenen äänet
+    await client.query(
+      `DELETE FROM groupvotes_db
+   WHERE group_id = $1
+   AND user_id = $2`,
+      [groupId, memberId]
+    );
 
     // Poistetaan jäsen ryhmästä
     await client.query(
@@ -885,34 +901,47 @@ export async function getGroupWatchlist(groupId, userId) {
   // Haetaan ryhmän elokuvalistan elokuvat
   const result = await pool.query(
     `SELECT
-       lists_db.list_id,
-       lists_db.list_name,
-       movies_db.movie_id,
-       movies_db.tmdb_id,
-       movies_db.movie_name,
-       movies_db.movie_year
-     FROM lists_db
-     JOIN listmovies_db
-       ON lists_db.list_id = listmovies_db.list_id
-     JOIN movies_db
-       ON listmovies_db.movie_id = movies_db.movie_id
-     WHERE lists_db.list_id = (
-       SELECT list_id
-       FROM lists_db
-       WHERE owner_group_id = $1
-         AND list_type = 'group'
-         AND list_name = 'Group Watchlist'
-         AND list_visibility = 'group'
-       ORDER BY list_id
-       LIMIT 1
-     )
-     AND EXISTS (
+     lists_db.list_id,
+     lists_db.list_name,
+     movies_db.movie_id,
+     movies_db.tmdb_id,
+     movies_db.movie_name,
+     movies_db.movie_year,
+     (
+       SELECT COUNT(*)::int
+       FROM groupvotes_db gv
+       WHERE gv.group_id = $1
+         AND gv.movie_id = movies_db.movie_id
+     ) AS vote_count,
+     EXISTS (
        SELECT 1
-       FROM groupmembers_db
-       WHERE group_id = $1
-         AND user_id = $2
-     )
-     ORDER BY movies_db.movie_name`,
+       FROM groupvotes_db gv
+       WHERE gv.group_id = $1
+         AND gv.movie_id = movies_db.movie_id
+         AND gv.user_id = $2
+     ) AS has_voted
+   FROM lists_db
+   JOIN listmovies_db
+     ON lists_db.list_id = listmovies_db.list_id
+   JOIN movies_db
+     ON listmovies_db.movie_id = movies_db.movie_id
+   WHERE lists_db.list_id = (
+     SELECT list_id
+     FROM lists_db
+     WHERE owner_group_id = $1
+       AND list_type = 'group'
+       AND list_name = 'Group Watchlist'
+       AND list_visibility = 'group'
+     ORDER BY list_id
+     LIMIT 1
+   )
+   AND EXISTS (
+     SELECT 1
+     FROM groupmembers_db
+     WHERE group_id = $1
+       AND user_id = $2
+   )
+   ORDER BY movies_db.movie_name`,
     [groupId, userId]
   );
 
@@ -1049,73 +1078,158 @@ export async function addMovieToGroupWatchlist(
 
 // Poistetaan elokuva ryhmän elokuvalistalta
 export async function removeMovieFromGroupWatchlist(groupId, userId, tmdbId) {
-  // Tarkistetaan ryhmän jäsenyys
-  const membership = await pool.query(
-    `SELECT 1
-     FROM groupmembers_db
-     WHERE group_id = $1 AND user_id = $2`,
-    [groupId, userId]
-  );
+  const client = await pool.connect();
 
-  // Tarkistetaan, kuuluuko käyttäjä ryhmään
-  if (membership.rowCount === 0) {
-    return "forbidden";
+  try {
+    await client.query("BEGIN");
+
+    // Lukitaan ryhmä
+    await client.query(
+      `SELECT group_id
+       FROM groups_db
+       WHERE group_id = $1
+       FOR UPDATE`,
+      [groupId]
+    );
+
+    // Tarkistetaan ryhmän jäsenyys
+    const membership = await client.query(
+      `SELECT 1
+       FROM groupmembers_db
+       WHERE group_id = $1
+       AND user_id = $2`,
+      [groupId, userId]
+    );
+
+    if (membership.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "forbidden";
+    }
+
+    // Haetaan ryhmän elokuvalista
+    const listResult = await client.query(
+      `SELECT list_id
+       FROM lists_db
+       WHERE owner_group_id = $1
+       AND list_type = 'group'
+       AND list_name = 'Group Watchlist'
+       AND list_visibility = 'group'
+       ORDER BY list_id
+       LIMIT 1`,
+      [groupId]
+    );
+
+    if (listResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    const listId = listResult.rows[0].list_id;
+
+    // Haetaan elokuvan tunniste
+    const movieResult = await client.query(
+      `SELECT movie_id
+       FROM movies_db
+       WHERE tmdb_id = $1`,
+      [tmdbId]
+    );
+
+    if (movieResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    const movieId = movieResult.rows[0].movie_id;
+
+    // Poistetaan elokuva ryhmän elokuvalistalta
+    const result = await client.query(
+      `DELETE FROM listmovies_db
+       WHERE list_id = $1
+       AND movie_id = $2
+       AND EXISTS (
+         SELECT 1
+         FROM groupmembers_db
+         WHERE group_id = $3
+         AND user_id = $4
+       )`,
+      [listId, movieId, groupId, userId]
+    );
+
+    if (result.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return "not_found";
+    }
+
+    // Poistetaan elokuvan äänet ryhmästä
+    await client.query(
+      `DELETE FROM groupvotes_db
+       WHERE group_id = $1
+       AND movie_id = $2`,
+      [groupId, movieId]
+    );
+
+    await client.query("COMMIT");
+
+    return "success";
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
+}
 
-  // Haetaan ryhmän elokuvalista
-  const listResult = await pool.query(
-    `SELECT list_id
-   FROM lists_db
-   WHERE owner_group_id = $1
-   AND list_type = 'group'
-   AND list_name = 'Group Watchlist'
-   AND list_visibility = 'group'
-   ORDER BY list_id
-   LIMIT 1`,
-    [groupId]
-  );
-
-  // Tarkistetaan, onko elokuvalista olemassa
-  if (listResult.rowCount === 0) {
-    return "not_found";
-  }
-
-  // Haetaan elokuvalistan tunniste
-  const listId = listResult.rows[0].list_id;
-
-  // Haetaan elokuvan tunniste
-  const movieResult = await pool.query(
-    `SELECT movie_id
-   FROM movies_db
-   WHERE tmdb_id = $1`,
-    [tmdbId]
-  );
-
-  // Tarkistetaan, onko elokuva olemassa
-  if (movieResult.rowCount === 0) {
-    return "not_found";
-  }
-
-  // Haetaan elokuvan tunniste
-  const movieId = movieResult.rows[0].movie_id;
-
-  // Poistetaan elokuva ryhmän elokuvalistalta
+// Lisätään käyttäjän ääni ryhmän elokuvalle
+export async function addMovieVote(groupId, movieId, userId) {
   const result = await pool.query(
-    `DELETE FROM listmovies_db
-   WHERE list_id = $1 AND movie_id = $2
-   AND EXISTS (
-     SELECT 1
-     FROM groupmembers_db
-     WHERE group_id = $3 AND user_id = $4
-   )`,
-    [listId, movieId, groupId, userId]
+    `INSERT INTO groupvotes_db
+    (group_id, movie_id, user_id, vote_value)
+    VALUES ($1, $2, $3, 1)
+    ON CONFLICT (group_id, movie_id, user_id)
+    DO NOTHING
+    RETURNING *`,
+    [groupId, movieId, userId]
   );
 
-  // Tarkistetaan, poistettiinko elokuva
-  if (result.rowCount === 0) {
-    return "not_found";
-  }
+  return result.rows[0];
+}
 
-  // Elokuva poistettiin onnistuneesti
-  return "success";
+// Poistetaan käyttäjän ääni ryhmän elokuvalta
+export async function removeMovieVote(groupId, movieId, userId) {
+  const result = await pool.query(
+    `DELETE FROM groupvotes_db
+    WHERE group_id = $1
+    AND movie_id = $2
+    AND user_id = $3
+    RETURNING *`,
+    [groupId, movieId, userId]
+  );
+  return result.rows[0];
+}
+
+// Lasketaan ryhmän elokuvan äänet
+export async function getMovieVoteCount(groupId, movieId) {
+  const result = await pool.query(
+    `SELECT COUNT(*) AS vote_count
+  FROM groupvotes_db
+  WHERE group_id = $1
+  AND movie_id = $2`,
+    [groupId, movieId]
+  );
+  return Number(result.rows[0].vote_count);
+}
+
+// Tarkistetaan, onko käyttäjä jo äänestänyt elokuvaa
+export async function hasUserVoted(groupId, movieId, userId) {
+  const result = await pool.query(
+    `SELECT EXISTS (
+      SELECT 1
+      FROM groupvotes_db
+      WHERE group_id =  $1
+      AND movie_id = $2
+      AND user_id = $3
+    ) AS has_voted`,
+    [groupId, movieId, userId]
+  );
+  return result.rows[0].has_voted;
 }

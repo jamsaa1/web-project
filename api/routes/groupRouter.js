@@ -19,6 +19,7 @@ import {
   getWatchlist,
   addWatchlistMovie,
   removeWatchlistMovie,
+  voteMovie,
 } from "../controllers/groupController.js";
 
 const router = Router();
@@ -77,3 +78,6 @@ router.post("/:groupId/invitations", sendGroupInvitation);
 // Vastataan ryhmäkutsuun
 router.patch("/invitations/:invitationId", respondToInvitation);
 export default router;
+
+// Äänestetään ryhmän elokuvaa
+router.post("/:groupId/watchlist/:movieId/vote", voteMovie);
