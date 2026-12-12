@@ -124,7 +124,7 @@ export async function removeList(req, res) {
 
     if (!req.session?.userId) {
         return res.status(401).json({
-            error: "kirjaudu sisään, jotta voit luoda listan" 
+            error: "kirjaudu sisään, jotta voit poistaa listan" 
         });
     }
 
@@ -152,6 +152,35 @@ export async function removeList(req, res) {
 
 // delete; poista elokuva listalta, item on elokuva
 export async function removeListItem(req, res) {
-    deleteListItem;
+
+    if (!req.session?.userId) {
+        return res.status(401).json({
+            error: "kirjaudu sisään, jotta voit poistaa elokuvan listalta" 
+        });
+    }
+    
+    const userId = req.session.userId;
+    const { listId, movieId } = req.params
+
+    const list = await getListById(listId);
+
+    if(!list) {
+        return res.status(404).json({
+            error: "listaa ei löytnyt"
+        });
+    }
+
+    const movieDelete = await deleteListItem(listId, movieId)
+
+    if(!movieDelete) {
+        return res.status(404).json({
+            error: "elokuvaa ei löytynyt"
+        });
+    }
+
+    res.status(200).json({
+        message: "elokuva poistettu listalta",
+        movieDelete
+    });
 };
 

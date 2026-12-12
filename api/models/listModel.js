@@ -94,5 +94,15 @@ export async function deleteList(userId, listId) {
     return result.rows[0];
 };
 
-export async function deleteListItem() {};
+export async function deleteListItem(listId, movieId) {
+    const result = await pool.query(
+        `DELETE FROM listmovies_db
+        WHERE list_id = $1
+        AND movie_id = $2
+        RETURNING *`,
+        [listId, movieId]
+    )
+
+    return result.rows[0];
+};
 

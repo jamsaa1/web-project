@@ -78,7 +78,7 @@ export default function Lists() {
                 className="buttons"
                 onClick={() => {
                 setShowMovieSearch(true);
-                }}> Lisää elokuvia 
+                }}><strong>Lisää elokuvia</strong>
             </button>
 
             {showListForm === true && (

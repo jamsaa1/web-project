@@ -24,7 +24,7 @@ export default function ListDetails() {
     async function deleteList() {
 
         const confirm = window.confirm(
-            "Haluatko varmasti poistaa listasi?"
+            "haluatko varmasti poistaa listasi?"
         );
 
         if (!confirm) {
@@ -50,6 +50,33 @@ export default function ListDetails() {
         
     }
 
+    async function deleteMovie(movieId) {
+        try {
+            const response = await fetch(
+                `/api/lists/${listId}/movies/${movieId}`,
+                {
+                    method: "DELETE",
+                    credentials: "include"
+                }
+            );
+
+            if(!response.ok) {
+                throw new Error("elokuvaa ei voitu poistaa");
+            }
+
+            alert("elokuva poistettu listalta");
+
+            setMovies(prev =>
+                prev.filter(movie => movie.movie_id !== movieId)
+            ); 
+
+        } catch(err) {
+            console.error(err);
+            alert("elokuvaa ei voitu poistaa");
+        }
+        
+    }
+
     return (
         <section>
             <h2 
@@ -66,8 +93,15 @@ export default function ListDetails() {
                         key={movie.movie_id}>
                         <h3>{movie.movie_name}</h3>
                         <p>{movie.movie_year}</p>
+                        
+                        <button
+                            id="poista-elokuva"
+                            onClick={() => deleteMovie(movie.movie_id)}
+                            >Poista Elokuva
+                        </button>
                     </div>
                 ))}
+
             </div>
             
             <div>
