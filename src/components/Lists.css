@@ -27,7 +27,7 @@
 
 .form-inputs {
     width: 100%;
-    height: 35px;
+    height: 40px;
     padding: 10px;
     margin: 20px;
 
@@ -40,9 +40,9 @@
 }
 
 
-.submit-button {
+.form-buttons {
     width: 10%;
-    height: 35px;
+    height: 40px;
     padding: 10px;
     margin: 20px;
     
@@ -96,11 +96,10 @@
 .lists {
     width: 50%;
     padding: 5px; 
-    height:fit-content;
+    height: fit-content;
     margin: 20px;
     background-color: rgb(221, 206, 181);
     border-radius: 9px;
-    
 }
 
 .listmovies-content {
@@ -113,7 +112,7 @@
     justify-content: space-evenly;
 }
 
-#takaisin-nappi {   
+.takaisin-nappi {   
     
     margin-bottom: 20px;
     margin-left : 20px;

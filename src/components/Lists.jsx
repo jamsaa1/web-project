@@ -69,7 +69,7 @@ export default function Lists() {
             <h2 id="title">Omat listat</h2>
 
             <button 
-                id="luo-lista-nappi"
+                className="buttons"
                 onClick={showCreateForm}>
                 <strong>Luo uusi lista</strong>
             </button>
@@ -93,6 +93,7 @@ export default function Lists() {
 
                 <select
                     className="form-inputs"
+                    
                     onChange={(e) => setVisibility(e.target.value)}
                     value={visibility}
                 >
@@ -101,8 +102,14 @@ export default function Lists() {
                 </select>
 
                 <button 
-                    className="submit-button"
-                    type="submit">Valmis</button>
+                    className="form-buttons"
+                    type="submit">Valmis
+                </button>
+
+                <button
+                    className="form-buttons"
+                    onClick={ () => setShowListForm(false)}>Peruuta
+                </button>
 
             </form>
 

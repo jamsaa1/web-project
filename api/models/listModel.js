@@ -38,18 +38,6 @@ export async function addOwnList(listType, userId, name, isPublic) {
     return result.rows[0];
 };
 
-// luo uusi lista ryhmälle, en tiiä pitääkö tää ees olla erikseen :'D
-export async function addGroupList(listType, userId, name, isPublic) {
-    const result = await pool.query(
-        `INSERT INTO lists_db (list_type, owner_user_id, list_name, list_visibility)
-        VALUES ($1, $2, $3, $4)
-        RETURNING *`,
-        [listType, userId, name, isPublic]
-    );
-
-    return result.rows[0];
-};
-
 export async function addListItem(listId, movieId) {
     const result = await pool.query(
         `INSERT INTO listmovies_db (list_id, movie_id)
@@ -94,9 +82,17 @@ export async function getListMovies(listId) {
     return result.rows;
 }
 
-export async function updateList() {};
-
-export async function deleteList() {};
+export async function deleteList(userId, listId) {
+    const result = await pool.query(
+        `DELETE FROM lists_db
+        WHERE owner_user_id = $1
+        AND list_id = $2
+        RETURNING *`,
+        [userId, listId]
+    )
+    
+    return result.rows[0];
+};
 
 export async function deleteListItem() {};
 

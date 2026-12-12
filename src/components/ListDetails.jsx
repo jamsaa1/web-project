@@ -21,6 +21,35 @@ export default function ListDetails() {
         loadMovies(); 
     }, []);
 
+    async function deleteList() {
+
+        const confirm = window.confirm(
+            "Haluatko varmasti poistaa listasi?"
+        );
+
+        if (!confirm) {
+            return;
+        }
+
+        const response = await fetch(
+            `/api/lists/${listId}`,
+            {
+                method: "DELETE",
+                credentials: "include"
+            }
+        );
+
+        if(!response.ok) {
+            alert("Listaa ei voitu poistaa");
+            return;
+        }
+
+        alert("Lista poistettu");
+
+        window.location.href = "/listat";
+        
+    }
+
     return (
         <section>
             <h2 
@@ -40,15 +69,25 @@ export default function ListDetails() {
                     </div>
                 ))}
             </div>
-
+            
             <div>
+        
                 <button
-                    id="takaisin-nappi"
+                    className="takaisin-nappi"
                     onClick={() => window.history.back()}
                 >
                     Takaisin
                 </button>
+            
+                <button
+                    className="takaisin-nappi"
+                    onClick={deleteList} 
+                >
+                    Poista lista                 
+                </button>
+
             </div>
+            
         </section>
     )
 }

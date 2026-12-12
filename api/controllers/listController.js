@@ -3,11 +3,9 @@ import {
     getListById,
     getListsByUser,
     addOwnList,
-    addGroupList,
     addListItem,
     getList,
     getListMovies,
-    updateList,
     deleteList,
     deleteListItem
 } from "../models/listModel.js";
@@ -48,10 +46,6 @@ export async function createOwnList(req, res) {
         message: "lista luotu",
         list
     });
-};
-
-export async function createGroupList(req, res) {
-    addGroupList;
 };
 
 export async function findOwnLists(req, res) {
@@ -125,14 +119,35 @@ export async function findList(req, res) {
     })
 };
 
-// put; muokkaa ja päivitä listaa
-export async function editList(req, res) {
-    updateList;
-};
-
 // delete; poista lista
-export async function removeList(req, res) {    
-    deleteList;
+export async function removeList(req, res) { 
+
+    if (!req.session?.userId) {
+        return res.status(401).json({
+            error: "kirjaudu sisään, jotta voit luoda listan" 
+        });
+    }
+
+    const userId = req.session.userId;
+
+    const { listId } = req.params;
+
+    const list = await deleteList(
+        userId,
+        listId
+    );
+
+    if (!list) {
+        return res.status(404).json({
+            error: "listaa ei löytynyt"
+        });
+    }
+
+    res.status(200).json({
+        message: "lista poistettu, listan tiedot: ", 
+        list
+    })
+
 };
 
 // delete; poista elokuva listalta, item on elokuva

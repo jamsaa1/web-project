@@ -1,21 +1,15 @@
 import { useEffect, useState } from "react";
 
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import GroupHero from "./components/GroupHero";
-import GroupChat from "./components/GroupChat";
-import MovieSearch from "./components/MovieSearch";
-import RecommendedMovies from "./components/RecommendedMovies";
-import RecentReviews from "./components/RecentReviews";
+import PublicProfile from "./components/profileComponents/PublicProfile";
 import ProfilePage from "./components/profileComponents/ProfilePage";
 import UserSearch from "./components/profileComponents/UserSearch";
-import PublicProfile from "./components/profileComponents/PublicProfile";
 import Register from "./components/profileComponents/Register";
 import RecommendedMovies from "./components/RecommendedMovies";
 import RecentReviews from "./components/RecentReviews";
 import MovieDetails from "./components/MovieDetails";
 import ListDetails from "./components/ListDetails";
 import MovieSearch from "./components/MovieSearch";
+import GroupChat from "./components/GroupChat";
 import GroupHero from "./components/GroupHero";
 import AboutUs from "./components/AboutUs";
 import Navbar from "./components/Navbar";
