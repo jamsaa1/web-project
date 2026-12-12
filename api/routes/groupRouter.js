@@ -6,6 +6,7 @@ import {
   addGroup,
   joinPublicGroup,
   getGroupDetails,
+  getGroupActivityFeed,
   getMembers,
   leaveUserGroup,
   editGroup,
@@ -38,6 +39,9 @@ router.get("/:groupId/members", getMembers);
 
 // Haetaan ryhmän elokuvalista
 router.get("/:groupId/watchlist", getWatchlist);
+
+// haetaan ryhmän tapahtumat
+router.get("/:groupId/activity", getGroupActivityFeed);
 
 // Lisätään elokuva ryhmän elokuvalistalle
 router.post("/:groupId/watchlist", addWatchlistMovie);

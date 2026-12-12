@@ -1233,3 +1233,80 @@ export async function hasUserVoted(groupId, movieId, userId) {
   );
   return result.rows[0].has_voted;
 }
+
+// haetaan ryhmän 10 viimeisintä tapahtumaa
+export async function getGroupActivity(groupId) {
+  const result = await pool.query(
+    `
+      SELECT *
+      FROM (
+        -- Ryhmän chat-viestit
+        SELECT
+          'message'::text AS activity_type,
+          gm.message_id AS activity_id,
+          u.user_name AS actor_name,
+          gm.message_text,
+          NULL::text AS movie_name,
+          NULL::numeric AS rating_starsnumber,
+          NULL::text AS rating_text,
+          gm.created_at AS activity_date
+        FROM groupmessages_db gm
+        JOIN users_db u
+          ON gm.user_id = u.user_id
+        WHERE gm.group_id = $1
+          AND u.user_isactive = TRUE
+
+        UNION ALL
+
+        -- Ryhmän jäsenten julkiset arvostelut
+        SELECT
+          'review'::text AS activity_type,
+          r.rating_id AS activity_id,
+          u.user_name AS actor_name,
+          NULL::text AS message_text,
+          m.movie_name,
+          r.rating_starsnumber,
+          r.rating_text,
+          r.rating_created_at AS activity_date
+        FROM ratings_db r
+        JOIN users_db u
+          ON r.user_id = u.user_id
+        JOIN movies_db m
+          ON r.movie_id = m.movie_id
+        JOIN groupmembers_db gm
+          ON gm.user_id = r.user_id
+          AND gm.group_id = $1
+        WHERE r.rating_visibility = 'public'
+          AND u.user_privacy = 'public'
+          AND u.user_isactive = TRUE
+
+        UNION ALL
+
+        -- Ryhmän watchlistalle lisätyt elokuvat
+        SELECT
+          'movie_added'::text AS activity_type,
+          lm.listmovie_id AS activity_id,
+          NULL::text AS actor_name,
+          NULL::text AS message_text,
+          m.movie_name,
+          NULL::numeric AS rating_starsnumber,
+          NULL::text AS rating_text,
+          lm.added_date AS activity_date
+        FROM lists_db l
+        JOIN listmovies_db lm
+          ON l.list_id = lm.list_id
+        JOIN movies_db m
+          ON lm.movie_id = m.movie_id
+        WHERE l.owner_group_id = $1
+          AND l.list_type = 'group'
+          AND l.list_name = 'Group Watchlist'
+          AND l.list_visibility = 'group'
+      ) AS activity
+      ORDER BY activity_date DESC, activity_id DESC
+      LIMIT 10
+    `,
+    [groupId]
+  );
+
+  return result.rows;
+}

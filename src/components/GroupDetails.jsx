@@ -9,6 +9,7 @@ import CreateGroupModal from "./CreateGroupModal";
 import InviteMembersModal from "./InviteMembersModal";
 import GroupWatchlist from "./GroupWatchlist";
 import GroupChat from "./GroupChat";
+import GroupActivity from "./GroupActivity";
 
 function GroupDetails({ user }) {
   const groupId = window.location.pathname.split("/")[2];
@@ -265,16 +266,20 @@ function GroupDetails({ user }) {
           </nav>
 
           {activeTab === "overview" && (
-            <div className="group-details-content">
-              <GroupWatchlist groupId={groupId} />
+            <>
+              <div className="group-details-content">
+                <GroupWatchlist groupId={groupId} />
 
-              <GroupMembers
-                groupId={groupId}
-                isAdmin={isAdmin}
-                currentUserId={user?.id}
-                onMemberRemoved={handleMemberRemoved}
-              />
-            </div>
+                <GroupMembers
+                  groupId={groupId}
+                  isAdmin={isAdmin}
+                  currentUserId={user?.id}
+                  onMemberRemoved={handleMemberRemoved}
+                />
+              </div>
+
+              <GroupActivity groupId={groupId} />
+            </>
           )}
 
           {activeTab === "chat" && user && (

@@ -15,6 +15,7 @@ import {
   getMyGroupInvitations,
   respondToGroupInvitation,
   getGroupWatchlist,
+  getGroupActivity,
   addMovieToGroupWatchlist,
   removeMovieFromGroupWatchlist,
   addMovieVote,
@@ -1023,6 +1024,52 @@ export async function voteMovie(req, res) {
 
     return res.status(500).json({
       error: "Äänestäminen epäonnistui",
+    });
+  }
+}
+
+// GET: haetaan ryhmän aktiivisuustapahtumat
+export async function getGroupActivityFeed(req, res) {
+  try {
+    const userId = req.session?.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: "Kirjaudu sisään nähdäksesi ryhmän aktiivisuuden",
+      });
+    }
+
+    const groupId = Number(req.params.groupId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    // tarkistetaan että käyttäjä kuuluu ryhmään
+    const group = await getGroupById(groupId, userId);
+
+    if (!group) {
+      return res.status(404).json({
+        error: "Ryhmää ei löytynyt",
+      });
+    }
+
+    if (!group.is_member) {
+      return res.status(403).json({
+        error: "Et kuulu tähän ryhmään",
+      });
+    }
+
+    const activity = await getGroupActivity(groupId);
+
+    return res.status(200).json(activity);
+  } catch (error) {
+    console.error("Get group activity error:", error);
+
+    return res.status(500).json({
+      error: "Ryhmän aktiivisuuden hakeminen epäonnistui",
     });
   }
 }
