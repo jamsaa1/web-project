@@ -447,6 +447,7 @@ export async function discoverMovies(req, res) {
     });
   } catch (error) {
     console.error("Discover movies error:", error);
+    git branch
 
     return res.status(502).json({
       error: "Unable to discover movies",
