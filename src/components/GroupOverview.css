@@ -1,0 +1,66 @@
+/* Ryhmän yleiskatsaus */
+.group-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  
+  /* Ryhmän tilastot */
+  .group-overview-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  
+  /* Tilastokortit */
+  .group-stat-card {
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    text-align: center;
+  }
+  
+  .group-stat-card h3 {
+    font-size: 16px;
+    margin: 0 0 12px;
+  }
+  
+  .group-stat-card span {
+    font-size: 32px;
+    font-weight: 700;
+  }
+  
+  /* Yleiskatsauksen osiot */
+  .group-overview-section {
+    padding: 24px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+  }
+  
+  /* Suosituimmat elokuvat */
+  .group-popular-movie {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  
+  .group-popular-movie:last-child {
+    border-bottom: none;
+  }
+  
+  .group-popular-movie span:last-child {
+    font-size: 14px;
+    color: #b5ada1;
+    white-space: nowrap;
+  }
+  
+  /* Mobiilinäkymä */
+  @media (max-width: 600px) {
+    .group-overview-stats {
+      grid-template-columns: 1fr;
+    }
+  }

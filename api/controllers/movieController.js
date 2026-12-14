@@ -46,9 +46,7 @@ export async function getPopularMovies(req, res) {
     // Send the array of popular movies back to the frontend.
     // Express automatically converts it into JSON.
     const movies = await Promise.all(
-      (data.results ?? []).map((movie) =>
-        addEnglishFallback(movie, token)
-      )
+      (data.results ?? []).map((movie) => addEnglishFallback(movie, token))
     );
 
     return res.json(movies);

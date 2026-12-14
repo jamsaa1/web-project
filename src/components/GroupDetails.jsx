@@ -10,6 +10,7 @@ import InviteMembersModal from "./InviteMembersModal";
 import GroupWatchlist from "./GroupWatchlist";
 import GroupChat from "./GroupChat";
 import GroupActivity from "./GroupActivity";
+import GroupOverview from "./GroupOverview";
 
 function GroupDetails({ user }) {
   const groupId = window.location.pathname.split("/")[2];
@@ -144,7 +145,6 @@ function GroupDetails({ user }) {
   }
 
   const isPrivate = group.group_visibility === "private";
-
   const isAdmin = group.member_role === "admin";
 
   return (
@@ -244,7 +244,11 @@ function GroupDetails({ user }) {
               Yleiskatsaus
             </button>
 
-            <button type="button" disabled>
+            <button
+              type="button"
+              className={activeTab === "movies" ? "active" : ""}
+              onClick={() => setActiveTab("movies")}
+            >
               Elokuvat
             </button>
 
@@ -260,28 +264,39 @@ function GroupDetails({ user }) {
               Tapahtumat
             </button>
 
-            <button type="button" disabled>
+            <button
+              type="button"
+              className={activeTab === "members" ? "active" : ""}
+              onClick={() => setActiveTab("members")}
+            >
               Jäsenet
             </button>
           </nav>
 
+          {/* Ryhmän yleiskatsaus */}
           {activeTab === "overview" && (
             <>
-              <div className="group-details-content">
-                <GroupWatchlist groupId={groupId} />
-
-                <GroupMembers
-                  groupId={groupId}
-                  isAdmin={isAdmin}
-                  currentUserId={user?.id}
-                  onMemberRemoved={handleMemberRemoved}
-                />
-              </div>
-
+              <GroupOverview group={group} />
               <GroupActivity groupId={groupId} />
             </>
           )}
 
+          {/* Ryhmän elokuvat */}
+          {activeTab === "movies" && (
+            <GroupWatchlist groupId={groupId} />
+          )}
+
+          {/* Ryhmän jäsenet */}
+          {activeTab === "members" && (
+            <GroupMembers
+              groupId={groupId}
+              isAdmin={isAdmin}
+              currentUserId={user?.id}
+              onMemberRemoved={handleMemberRemoved}
+            />
+          )}
+
+          {/* Ryhmän keskustelut */}
           {activeTab === "chat" && user && (
             <GroupChat
               key={groupId}
