@@ -9,6 +9,7 @@ import CreateGroupModal from "./CreateGroupModal";
 import InviteMembersModal from "./InviteMembersModal";
 import GroupWatchlist from "./GroupWatchlist";
 import GroupChat from "./GroupChat";
+import GroupOverview from "./GroupOverview";
 
 function GroupDetails({ user }) {
   const groupId = window.location.pathname.split("/")[2];
@@ -180,9 +181,7 @@ function GroupDetails({ user }) {
             )}
           </div>
 
-          <p className="group-details-description">
-            {group.group_description}
-          </p>
+          <p className="group-details-description">{group.group_description}</p>
 
           {group.is_member && (
             <div className="group-details-actions">
@@ -243,7 +242,11 @@ function GroupDetails({ user }) {
               Yleiskatsaus
             </button>
 
-            <button type="button" disabled>
+            <button
+              type="button"
+              className={activeTab === "movies" ? "active" : ""}
+              onClick={() => setActiveTab("movies")}
+            >
               Elokuvat
             </button>
 
@@ -259,22 +262,28 @@ function GroupDetails({ user }) {
               Tapahtumat
             </button>
 
-            <button type="button" disabled>
+            <button
+              type="button"
+              className={activeTab === "members" ? "active" : ""}
+              onClick={() => setActiveTab("members")}
+            >
               Jäsenet
             </button>
           </nav>
+          {/* Ryhmän yleiskatsaus */}
+          {activeTab === "overview" && <GroupOverview group={group} />}
 
-          {activeTab === "overview" && (
-            <div className="group-details-content">
-              <GroupWatchlist groupId={groupId} />
+          {/* Ryhmän elokuvat */}
+          {activeTab === "movies" && <GroupWatchlist groupId={groupId} />}
 
-              <GroupMembers
-                groupId={groupId}
-                isAdmin={isAdmin}
-                currentUserId={user?.id}
-                onMemberRemoved={handleMemberRemoved}
-              />
-            </div>
+          {/* Ryhmän jäsenet */}
+          {activeTab === "members" && (
+            <GroupMembers
+              groupId={groupId}
+              isAdmin={isAdmin}
+              currentUserId={user?.id}
+              onMemberRemoved={handleMemberRemoved}
+            />
           )}
 
           {activeTab === "chat" && user && (
