@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import './GroupChat.css'
 
@@ -9,8 +8,18 @@ function GroupChat({ groupId, currentUserId }) {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
 
+  // Viestien hakusana
+  const [searchText, setSearchText] = useState('')
+
   const messagesContainerRef = useRef(null)
   const shouldScrollRef = useRef(true)
+
+  // Suodatetaan viestit hakusanan perusteella
+  const searchTerm = searchText.trim().toLowerCase()
+
+  const filteredMessages = messages.filter((message) =>
+    message.message_text.toLowerCase().includes(searchTerm)
+  )
 
   // Haetaan viestit ja tarkistetaan uudet 5 sekunnin välein
   useEffect(() => {
@@ -66,6 +75,7 @@ function GroupChat({ groupId, currentUserId }) {
     setMessages([])
     setLoading(true)
     setError('')
+    setSearchText('')
     shouldScrollRef.current = true
 
     if (groupId) {
@@ -86,14 +96,27 @@ function GroupChat({ groupId, currentUserId }) {
     }
   }, [groupId])
 
-  // Vieritetään alas, jos käyttäjä on lähellä loppua
+  
   useEffect(() => {
     const container = messagesContainerRef.current
 
-    if (container && shouldScrollRef.current) {
+    if (container && shouldScrollRef.current && !searchTerm) {
       container.scrollTop = container.scrollHeight
     }
-  }, [messages])
+  }, [messages, searchTerm])
+
+  // Päivitetään hakusana 
+  function handleSearch(value) {
+    setSearchText(value)
+
+    shouldScrollRef.current = !value.trim()
+
+    const container = messagesContainerRef.current
+
+    if (container && value.trim()) {
+      container.scrollTop = 0
+    }
+  }
 
   function handleScroll() {
     const container = messagesContainerRef.current
@@ -165,6 +188,33 @@ function GroupChat({ groupId, currentUserId }) {
     <section className="group-chat">
       <h2>Ryhmän keskustelu</h2>
 
+      {/* Viestien hakukenttä */}
+      <div className="chat-search">
+        <input
+          type="text"
+          value={searchText}
+          onChange={(event) => handleSearch(event.target.value)}
+          placeholder="Hae viesteistä..."
+          aria-label="Hae viesteistä"
+        />
+
+        {searchText && (
+          <button
+            type="button"
+            onClick={() => handleSearch('')}
+          >
+            Tyhjennä
+          </button>
+        )}
+      </div>
+
+      {/* Hakutulosten määrä */}
+      {searchTerm && !loading && !error && (
+        <p className="chat-search-results" role="status">
+          Hakutuloksia: {filteredMessages.length}
+        </p>
+      )}
+
       {error && <p role="alert">{error}</p>}
 
       <div
@@ -174,11 +224,16 @@ function GroupChat({ groupId, currentUserId }) {
       >
         {loading && <p>Ladataan viestejä...</p>}
 
-        {!loading && messages.length === 0 && !error && (
+        {!loading && messages.length === 0 && !error && !searchTerm && (
           <p>Ei vielä viestejä. Aloita keskustelu!</p>
         )}
 
-        {messages.map((message) => {
+        {/* Ilmoitus jos hakutuloksia ei löydy */}
+        {!loading && searchTerm && filteredMessages.length === 0 && !error && (
+          <p>Hakusanalla ei löytynyt viestejä.</p>
+        )}
+
+        {filteredMessages.map((message) => {
           const isOwnMessage =
             currentUserId != null &&
             Number(message.user_id) === Number(currentUserId)
