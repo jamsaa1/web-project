@@ -130,20 +130,24 @@
     margin-top: 25px;
   }
   
+/* Ryhmän välilehtien yhteinen tyyli */
+.group-details-panel,
+.group-details-members,
+.group-overview {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--color-text);
+  color: var(--color-background);
+  font-family: var(--font-body);
+  border-radius: 8px;
+  padding: 25px;
+  min-height: 200px;
+  margin-top: 20px;
+}
+  
   .group-details-panel,
   .group-details-members {
-    color: var(--color-background);
-    border-radius: 8px;
-    padding: 25px;
-    min-height: 200px;
-  }
-  
-  .group-details-panel {
     background: var(--color-text);
-  }
-  
-  .group-details-members {
-    background: var(--color-primary);
   }
   
   .group-details-content h2 {

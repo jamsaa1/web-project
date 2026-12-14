@@ -1,20 +1,23 @@
+/* Ryhmän yleiskatsaus */
 .group-overview {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    padding: 24px 0;
   }
   
+  /* Ryhmän tilastot */
   .group-overview-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
   
+  /* Tilastokortit */
   .group-stat-card {
     padding: 24px;
-    border: 1px solid #444;
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid #dddddd;
+    border-radius: 8px;
     text-align: center;
   }
   
@@ -28,25 +31,21 @@
     font-weight: 700;
   }
   
+  /* Yleiskatsauksen osiot */
   .group-overview-section {
     padding: 24px;
-    border: 1px solid #444;
-    border-radius: 12px;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
   }
   
-  @media (max-width: 600px) {
-    .group-overview-stats {
-      grid-template-columns: 1fr;
-    }
-  }
-
+  /* Suosituimmat elokuvat */
   .group-popular-movie {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
     padding: 16px 0;
-    border-bottom: 1px solid #444;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
   }
   
   .group-popular-movie:last-child {
@@ -55,5 +54,13 @@
   
   .group-popular-movie span:last-child {
     font-size: 14px;
-    opacity: 0.8;
+    color: #b5ada1;
+    white-space: nowrap;
+  }
+  
+  /* Mobiilinäkymä */
+  @media (max-width: 600px) {
+    .group-overview-stats {
+      grid-template-columns: 1fr;
+    }
   }
