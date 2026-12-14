@@ -5,17 +5,16 @@
     gap: 12px;
   }
   
-  .group-member {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  
-    padding: 15px;
-  
-    background: rgba(255, 241, 214, 0.06);
-    border: 1px solid rgba(255, 241, 214, 0.25);
-    border-radius: 6px;
-  }
+/* Ryhmän jäsenkortti */
+.group-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: transparent;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+}
   
   .group-member-avatar {
     width: 35px;
