@@ -46,9 +46,7 @@ export async function getPopularMovies(req, res) {
     // Send the array of popular movies back to the frontend.
     // Express automatically converts it into JSON.
     const movies = await Promise.all(
-      (data.results ?? []).map((movie) =>
-        addEnglishFallback(movie, token)
-      )
+      (data.results ?? []).map((movie) => addEnglishFallback(movie, token))
     );
 
     return res.json(movies);
@@ -447,7 +445,6 @@ export async function discoverMovies(req, res) {
     });
   } catch (error) {
     console.error("Discover movies error:", error);
-    git branch
 
     return res.status(502).json({
       error: "Unable to discover movies",
