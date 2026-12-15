@@ -66,12 +66,23 @@ function GroupActivity({ groupId }) {
     });
   }
 
+  function renderActorName(activity) {
+    return (
+      <a
+        href={`/kayttajat/${activity.actor_id}`}
+        className="activity-user-link"
+      >
+        <strong>{activity.actor_name}</strong>
+      </a>
+    );
+  }
+
   function renderActivity(activity) {
     if (activity.activity_type === "message") {
       return (
         <>
           <p>
-            <strong>{activity.actor_name}</strong> lähetti viestin
+            {renderActorName(activity)} lähetti viestin
           </p>
           <p className="activity-description">
             {activity.message_text}
@@ -84,8 +95,13 @@ function GroupActivity({ groupId }) {
       return (
         <>
           <p>
-            <strong>{activity.actor_name}</strong> arvosteli elokuvan{" "}
-            <strong>{activity.movie_name}</strong>
+            {renderActorName(activity)} arvosteli elokuvan{" "}
+            <a
+              href={`/elokuvat/${activity.tmdb_id}`}
+              className="activity-movie-link"
+            >
+              <strong>{activity.movie_name}</strong>
+            </a>
           </p>
           <p className="activity-description">
             Arvio: {Number(activity.rating_starsnumber).toFixed(1)} / 5
@@ -104,7 +120,12 @@ function GroupActivity({ groupId }) {
         <>
           <p>Elokuva lisättiin ryhmän watchlistille</p>
           <p className="activity-description">
-            <strong>{activity.movie_name}</strong>
+            <a
+              href={`/elokuvat/${activity.tmdb_id}`}
+              className="activity-movie-link"
+            >
+              <strong>{activity.movie_name}</strong>
+            </a>
           </p>
         </>
       );
