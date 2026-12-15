@@ -22,6 +22,7 @@ import {
   removeMovieVote,
   getMovieVoteCount,
   hasUserVoted,
+  getGroupReviews,
 } from "../models/groupModel.js";
 
 // GET: haetaan kaikki julkiset ryhmät
@@ -1070,6 +1071,45 @@ export async function getGroupActivityFeed(req, res) {
 
     return res.status(500).json({
       error: "Ryhmän aktiivisuuden hakeminen epäonnistui",
+    });
+  }
+}
+
+// GET: haetaan ryhmän jäsenten arvostelut
+export async function getMemberReviews(req, res) {
+  try {
+    const userId = req.session?.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        error: "Kirjaudu ensin sisään",
+      });
+    }
+
+    const groupId = Number(req.params.groupId);
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+      return res.status(400).json({
+        error: "Virheellinen ryhmätunniste",
+      });
+    }
+
+    const group = await getGroupById(groupId, userId);
+
+    if (!group || !group.is_member) {
+      return res.status(403).json({
+        error: "Et kuulu tähän ryhmään",
+      });
+    }
+
+    const reviews = await getGroupReviews(groupId, userId);
+
+    return res.status(200).json(reviews);
+  } catch (error) {
+    console.error("Get group reviews error:", error);
+
+    return res.status(500).json({
+      error: "Arvostelujen hakeminen epäonnistui",
     });
   }
 }

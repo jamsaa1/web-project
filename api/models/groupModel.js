@@ -1310,3 +1310,45 @@ export async function getGroupActivity(groupId) {
 
   return result.rows;
 }
+
+// Haetaan ryhmän muiden jäsenten julkiset arvostelut
+export async function getGroupReviews(groupId, userId) {
+  const result = await pool.query(
+    `SELECT
+      r.rating_id,
+      r.rating_starsnumber,
+      r.rating_text,
+      r.rating_created_at,
+      u.user_name,
+      m.tmdb_id,
+      m.movie_name,
+      m.movie_year
+    FROM ratings_db r
+    JOIN users_db u ON r.user_id = u.user_id
+    JOIN movies_db m ON r.movie_id = m.movie_id
+    JOIN groupmembers_db gm ON gm.user_id = r.user_id
+    WHERE gm.group_id = $1
+      AND r.user_id != $2
+      AND r.rating_visibility = 'public'
+      AND u.user_privacy = 'public'
+      AND u.user_isactive = TRUE
+      AND EXISTS (
+        SELECT 1
+        FROM groupmembers_db
+        WHERE group_id = $1
+          AND user_id = $2
+      )
+      AND NOT EXISTS (
+        SELECT 1
+        FROM userblocks_db ub
+        WHERE
+          (ub.blocker_id = $2 AND ub.blocked_user_id = r.user_id)
+          OR
+          (ub.blocker_id = r.user_id AND ub.blocked_user_id = $2)
+      )
+    ORDER BY r.rating_created_at DESC`,
+    [groupId, userId]
+  );
+
+  return result.rows;
+}

@@ -64,3 +64,18 @@
       grid-template-columns: 1fr;
     }
   }
+
+  .group-member-review {
+    padding: 15px;
+    margin-bottom: 12px;
+    border: 1px solid #8885;
+    border-radius: 8px;
+  }
+  
+  .group-member-review h3 {
+    margin: 0 0 8px;
+  }
+  
+  .group-member-review p {
+    margin: 5px 0;
+  }
