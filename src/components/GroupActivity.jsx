@@ -115,7 +115,7 @@ function GroupActivity({ groupId }) {
 
   return (
     <section className="group-activity">
-      <h2>Ryhmän aktiivisuus</h2>
+      <h2>Ryhmän aktiivisuus – 3 viimeisintä tapahtumaa</h2>
 
       {loading && <p>Ladataan aktiivisuutta...</p>}
 
