@@ -57,11 +57,6 @@ function GroupOverview({ group }) {
           <h3>Elokuvia</h3>
           <span>{loading || error ? "–" : movies.length}</span>
         </div>
-
-        <div className="group-stat-card">
-          <h3>Arvosteluja</h3>
-          <span>–</span>
-        </div>
       </div>
 
       {/* Suosituimmat elokuvat */}
@@ -84,11 +79,6 @@ function GroupOverview({ group }) {
               <span>{movie.vote_count ?? 0} ääntä</span>
             </div>
           ))}
-      </section>
-
-      {/* Viimeisimmät arvostelut */}
-      <section className="group-overview-section">
-        <h2>Viimeisimmät arvostelut</h2>
       </section>
     </section>
   );

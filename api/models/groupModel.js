@@ -1303,7 +1303,7 @@ export async function getGroupActivity(groupId) {
           AND l.list_visibility = 'group'
       ) AS activity
       ORDER BY activity_date DESC, activity_id DESC
-      LIMIT 10
+      LIMIT 3
     `,
     [groupId]
   );
