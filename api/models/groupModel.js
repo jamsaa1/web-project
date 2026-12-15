@@ -1245,8 +1245,10 @@ export async function getGroupActivity(groupId) {
           'message'::text AS activity_type,
           gm.message_id AS activity_id,
           u.user_name AS actor_name,
+          gm.user_id AS actor_id,
           gm.message_text,
           NULL::text AS movie_name,
+          NULL::integer AS tmdb_id,
           NULL::numeric AS rating_starsnumber,
           NULL::text AS rating_text,
           gm.created_at AS activity_date
@@ -1263,8 +1265,10 @@ export async function getGroupActivity(groupId) {
           'review'::text AS activity_type,
           r.rating_id AS activity_id,
           u.user_name AS actor_name,
+          r.user_id AS actor_id,
           NULL::text AS message_text,
           m.movie_name,
+          m.tmdb_id,
           r.rating_starsnumber,
           r.rating_text,
           r.rating_created_at AS activity_date
@@ -1287,8 +1291,10 @@ export async function getGroupActivity(groupId) {
           'movie_added'::text AS activity_type,
           lm.listmovie_id AS activity_id,
           NULL::text AS actor_name,
+          NULL::integer AS actor_id,
           NULL::text AS message_text,
           m.movie_name,
+          m.tmdb_id,
           NULL::numeric AS rating_starsnumber,
           NULL::text AS rating_text,
           lm.added_date AS activity_date

@@ -56,3 +56,25 @@
     gap: 10px;
   }
 }
+
+.activity-movie-link {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.activity-movie-link:hover {
+  text-decoration: underline;
+  opacity: 0.8;
+}
+
+.activity-user-link {
+  color: #267078;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.activity-user-link:hover {
+  color: #fff1d6;
+  text-decoration: underline;
+}
