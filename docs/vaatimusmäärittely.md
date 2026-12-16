@@ -12,29 +12,27 @@ Kaveriporukalla on ollut pitkään jo ryhmä, jossa katsotaan, ehdotetaan ja arv
 **Tavoite:** Käyttät voivat luoda joko yksityisiä tai julkisia ryhmiä ja kirjoittaa 1-5 tähden arvosteluja muille ryhmän jäsenille. Julkisiin ryhmiin voi liittyä vapaasti, mutta yksityisiin ryhmiin tarvitsee kutsun. Näin ryhmän jäsenet voivat lukea arvosteluja ja keskustella ryhmän chatissa. Käyttäjät voivat luoda/muokata/poistaa/jakaa elokuva listoja itselleen tai ryhmälle.
 
 **Onnistumisen mittarit (sovittava asiakkaan kanssa):**
-- Henkilö voi luoda käyttäjän ja kirjautua sivulle omalla sähköpostilla, uniikilla 	käyttäjänimellä ja salasanalla. Henkilö voi myös poistaa käyttäjän.
+- Henkilö voi luoda käyttäjän ja kirjautua sivulle omalla sähköpostilla, uniikilla 	käyttäjänimellä ja salasanalla. Käyttäjän voi myös poistaa, joka samalla poistaa kaiken, mitä käyttäjä on luonut.
 - Käyttäjä voi liittyä/luoda/kutsua ihmisiä ryhmiin
 - Käyttäjä voi kirjoittaa arvosteluja ja antaa 1-5 tähteä elokuvalle
 - Käyttäjä näkee missä elokuvateatterissa kyseisen elokuvan näytösaikoja ja 	suoratoistopalveluja, josta elokuvan voi katsoa
-- Käyttäjä voi hakea elokuvia nimellä, sekä elokuvan kategorian mukaan.
+- Käyttäjä voi hakea elokuvia nimellä, sekä elokuvan kategorian, vuoden ja näyttelijän mukaan, sekä järjestää tulokset suosion tai julkaisujärjestyksen mukaan.
 
 
 ## 2. Käyttäjät ja roolit
 
 | Rooli | Tarve | Oikeudet |
 |---|---|---|
-| Ryhmän ylläpitäjä | Kirjoittaa elokuva arvosteluja. Nähdä mistä elokuvia voi katsoa. Nähdä muiden käyttäjien arvosteluja. Ylläpitää/moderoida ryhmää. Kutsua muita käyttäjiä ryhmään. Luoda/muokata/poistaa/jakaa listoja. | Nähdä itsensä ja muiden käyttäjien kirjoittamat arvostelut. Nähdä muut käyttäjät ryhmässä. Poistaa/lisätä käyttäjiä ryhmästä. Poistaa sääntöjä rikkovia/sopimattomia arvosteluja. Voi siirtää/antaa ylläpitäjän oikeudet toisille käyttäjille.|
-| Ryhmän jäsen |  Kirjoittaa elokuva arvosteluja. Nähdä mistä elokuvia voi katsoa. Nähdä muiden käyttäjien arvosteluja. Liittyä ryhmiin. Luoda/muokata/poistaa/jakaa listoja.| Nähdä itsensä ja muiden käyttäjien kirjoittamat arvostelut. Nähdä muut käyttäjät ryhmässä. Poistua ryhmästä. Poistaa ja muokata omia arvosteluja. 
+| Ryhmän ylläpitäjä | Nähdä muiden käyttäjien arvosteluja. Ylläpitää/moderoida ryhmää. Kutsua muita käyttäjiä ryhmään. Lisätä/poistaa/äänestää elokuvia ryhmän listalla. | Nähdä itsensä ja muiden käyttäjien kirjoittamat arvostelut. Nähdä muut käyttäjät ryhmässä. Poistaa/kutsua käyttäjiä ryhmään. Voi siirtää/antaa ylläpitäjän oikeudet toisille käyttäjille. Voi keskustella chatissä muiden ryhmän jäsenten kanssa. |
+| Ryhmän jäsen | Nähdä muiden käyttäjien arvosteluja. Liittyä ryhmiin. Lisätä/poistaa/äänestää elokuvia ryhmän listalla.| Nähdä itsensä ja muiden käyttäjien kirjoittamat arvostelut. Nähdä muut käyttäjät ryhmässä. Poistua ryhmästä. Keskustella chatissä muiden ryhmän jäsenten kanssa. | 
 
-
-**Esimerkin rajaus:** TBA
 
 ## 3. Käyttötilanne
-1. Henkilö kirjautuu/luo käyttäjän.
-2. Käyttäjä saa kutsun yksityiseen ryhmään ja liittyy sinne.
-3. Käyttäjä luo uuden arvostelun ja valitsee katalogista elokuvan, jonka haluaa arvostella. Käyttäjä arvioi elokuvan 1-5 tähdellä ja halutessaan kirjoittaa arvioinnin ja julkaisee sen.
-4. Joku muu käyttäjä lukee arvostelun ja lisää kyseisen elokuvan ryhmän listaan valitsemalla sen katalogista.
-5. Käyttäjä huomaa kirjoitusvirheen arvostelussaan ja muokkaa sitä, ja tallentaa muutokset.
+1. Kirjautunut käyttäjä hakee elokuvan ja avaa sen informaatio sivun.
+2. Käyttäjä selaa sivun loppuun luodakseen arvostelun kyseiselle elokuvalle.
+3. Käyttäjä valitsee 0.5-5.0 tähteä. Tähdet ovat porrastettu 1 desimaalin tarkkuudelle.
+4. Käyttäjä voi halutessaan kirjoittaa arvosteluun tekstiä 5000 merkin edestä.
+5. Käyttäjä valitsee onko arvostelu julkinen tai yksityinen, jonka jälkeen sen voi julkaista.
 
 
 ## 4. Toiminnalliset vaatimukset
